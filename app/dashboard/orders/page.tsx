@@ -1,8 +1,9 @@
 "use client";
 
-import { ShoppingCart, User, Calendar, MoreHorizontal, ExternalLink } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ExternalLink, Loader2, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -12,29 +13,29 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { OrderService } from "@/services/order.service";
+import { Order } from "@/types/order";
+import { toast } from "sonner";
+function formatWhatsAppPhone(rawPhone: string): string {
+  if (!rawPhone) return "N/A";
+  
+  // 1. Extraire uniquement les chiffres avant le symbole @
+  const cleanNumber = rawPhone.split("@")[0];
 
-const orders = [
-  {
-    id: "ORD-7201",
-    customer: "Jean-Paul M.",
-    phone: "+237 690 12 34 56",
-    product: "Nike Air Jordan 4",
-    amount: "45,000 FCFA",
-    date: "Il y a 12 min",
-    status: "PENDING",
-    agent: "Vendeur Douala",
-  },
-  {
-    id: "ORD-7202",
-    customer: "Marie Ngo",
-    phone: "+237 677 88 99 00",
-    product: "Sac à main Luxe",
-    amount: "25,000 FCFA",
-    date: "Il y a 1h",
-    status: "PAID",
-    agent: "Vendeur Yaoundé",
+
+  if (cleanNumber.startsWith("237") && cleanNumber.length === 12) {
+    const code = cleanNumber.substring(0, 3);    // 237
+    const prefix = cleanNumber.substring(3, 6);  // 695
+    const part1 = cleanNumber.substring(6, 8);   // 51
+    const part2 = cleanNumber.substring(8, 10);  // 11
+    const part3 = cleanNumber.substring(10, 12); // 26
+    
+    return `+${code} ${prefix} ${part1} ${part2} ${part3}`;
   }
-];
+
+  // Si le format est différent (autre pays), ajouter simplement un "+" devant
+  return `+${cleanNumber}`;
+}
 
 const statusMap = {
   PENDING: { label: "En attente", class: "bg-orange-500/10 text-orange-500 border-orange-500/20" },
@@ -43,55 +44,120 @@ const statusMap = {
 };
 
 export default function OrdersPage() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        setLoading(true);
+        const data = await OrderService.getAll();
+        setOrders(data);
+      } catch (error) {
+        console.error(error);
+        toast.error("Impossible de charger l'historique des commandes.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchOrders();
+  }, []);
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl text-primary font-bold text-white">Commandes</h1>
-          <p className="text-zinc-500 text-sm">Suivez les ventes générées par vos agents WhatsApp.</p>
-        </div>
+    <div className="space-y-6 p-4 md:p-0">
+      <div>
+        <h1 className="text-xl md:text-2xl text-primary font-bold text-white">Commandes</h1>
+        <p className="text-zinc-500 text-xs md:text-sm">Suivez les ventes générées par vos agents WhatsApp.</p>
       </div>
 
-      <Card className="bg-[#181823] border-zinc-800">
-        <Table>
-          <TableHeader className="bg-[#0f0f17]">
-            <TableRow className="border-zinc-800 hover:bg-transparent">
-              <TableHead className="text-zinc-400">Commande</TableHead>
-              <TableHead className="text-zinc-400">Client</TableHead>
-              <TableHead className="text-zinc-400">Produit</TableHead>
-              <TableHead className="text-zinc-400">Montant</TableHead>
-              <TableHead className="text-zinc-400">Statut</TableHead>
-              <TableHead className="text-zinc-400">Agent</TableHead>
-              <TableHead className="text-right text-zinc-400">Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {orders.map((order) => (
-              <TableRow key={order.id} className="border-zinc-800 hover:bg-zinc-900/50">
-                <TableCell className="font-medium text-white">{order.id}</TableCell>
-                <TableCell>
-                  <div className="flex flex-col">
-                    <span className="text-zinc-200">{order.customer}</span>
-                    <span className="text-[11px] text-zinc-500">{order.phone}</span>
-                  </div>
-                </TableCell>
-                <TableCell className="text-zinc-300">{order.product}</TableCell>
-                <TableCell className="text-zinc-200 font-semibold">{order.amount}</TableCell>
-                <TableCell>
-                  <Badge variant="outline" className={statusMap[order.status as keyof typeof statusMap].class}>
-                    {statusMap[order.status as keyof typeof statusMap].label}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-zinc-400 text-xs">{order.agent}</TableCell>
-                <TableCell className="text-right">
-                  <Button variant="ghost" size="icon" className="text-zinc-500 hover:text-white">
-                    <ExternalLink className="h-4 w-4" />
-                  </Button>
-                </TableCell>
+      <Card className="bg-[#181823] border-zinc-800 overflow-hidden">
+        {/* Conteneur responsive pour empêcher le débordement sur petit écran */}
+        <div className="w-full overflow-x-auto scrollbar-thin">
+          <Table className="min-w-[800px] w-full">
+            <TableHeader className="bg-[#0f0f17]">
+              <TableRow className="border-zinc-800 hover:bg-transparent">
+                <TableHead className="text-zinc-400 w-28">ID Commande</TableHead>
+                <TableHead className="text-zinc-400">Client</TableHead>
+                <TableHead className="text-zinc-400">Produit</TableHead>
+                <TableHead className="text-zinc-400 text-center w-20">Qté</TableHead>
+                <TableHead className="text-zinc-400">Lieu de livraison</TableHead>
+                <TableHead className="text-zinc-400">Montant Total</TableHead>
+                <TableHead className="text-zinc-400 w-28">Statut</TableHead>
+                <TableHead className="text-right text-zinc-400 w-16">Action</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center py-8 text-zinc-500">
+                    <div className="flex items-center justify-center gap-2">
+                      <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                      Chargement des commandes en cours...
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : orders.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center py-8 text-zinc-500">
+                    Aucune commande enregistrée pour le moment.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                orders.map((order) => {
+                  // Extraction sécurisée du premier élément commandé
+                  const firstItem = order.items?.[0];
+                  const productName = firstItem?.product?.name || "Produit inconnu";
+                  const quantity = firstItem?.quantity || 1;
+
+                  return (
+                    <TableRow key={order.id} className="border-zinc-800 hover:bg-zinc-900/50">
+                      <TableCell className="font-mono text-xs text-zinc-400 truncate">
+                         {String(order.id).substring(0, 8).toUpperCase()}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col min-w-[120px]">
+                          <span className="text-sm font-medium text-zinc-200 truncate">{order.customer_name}</span>
+                          <span className="text-[11px] text-zinc-500 whitespace-nowrap"> {formatWhatsAppPhone(order.customerPhone)}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-zinc-300 max-w-[180px] truncate">
+                        {productName}
+                      </TableCell>
+                      <TableCell className="text-center text-zinc-300 font-semibold">
+                        {quantity}
+                      </TableCell>
+                     <TableCell className="text-zinc-400 min-w-[200px] max-w-[300px]">
+                        <div className="flex items-start gap-1.5 text-xs">
+                          {/* items-start aligne l'icône en haut si l'adresse passe sur 2 lignes */}
+                          <MapPin className="h-3.5 w-3.5 text-zinc-500 shrink-0 mt-0.5" />
+                          {/* break-words permet un retour à la ligne propre si l'adresse contient de longs mots */}
+                          <span className="whitespace-normal break-words text-zinc-300">
+                            {order.location || "Non spécifié"}
+                          </span>
+                        </div>
+                      </TableCell>
+
+                      <TableCell className="text-zinc-200 font-semibold whitespace-nowrap">
+                        {order.totalAmount.toLocaleString('fr-FR')} FCFA
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={`${statusMap[order.status]?.class || "bg-zinc-500/10 text-zinc-500"} whitespace-nowrap`}>
+                          {statusMap[order.status]?.label || order.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" className="text-zinc-500 hover:text-white">
+                          <ExternalLink className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </Card>
     </div>
   );
