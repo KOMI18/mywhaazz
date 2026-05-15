@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, ChangeEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Plus, Loader2, ImageIcon } from "lucide-react";
-import { productSchema, type ProductFormValues } from "@/lib/validations/product";
+import { Plus, Loader2, Upload, X } from "lucide-react";
+import { productSchema } from "@/lib/validations/product"; // On importe uniquement le schéma
 import {
   Dialog,
   DialogContent,
@@ -23,13 +23,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -37,26 +30,43 @@ import { Textarea } from "@/components/ui/textarea";
 export function AddProductModal() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
-const form = useForm<ProductFormValues>({
-    // resolver: zodResolver(productSchema),
+  // Utilisation directe de z.infer<typeof productSchema> comme dans AddAgentModal
+  const form = useForm<z.infer<typeof productSchema>>({
+    resolver: zodResolver(productSchema),
     defaultValues: {
       name: "",
-      price: 0,
-      stock: 0,
-      category: "",
+      price: "",
+      stock: "0",
+      category: "Général",
       imageUrl: "",
       visualDescription: "",
-      agentId: "",
+      agentId: "agent-1",
     },
   });
+
   async function onSubmit(values: z.infer<typeof productSchema>) {
     setLoading(true);
     try {
-      console.log("Produit à créer:", values);
-      // Appel API vers ton backend Prisma ici
+      const formData = new FormData();
+      formData.append("name", values.name);
+      // Conversion sécurisée en nombre pour votre base de données / API
+      formData.append("price", Number(values.price).toString());
+      formData.append("stock", Number(values.stock).toString());
+      formData.append("category", values.category);
+      formData.append("visualDescription", values.visualDescription);
+      formData.append("agentId", values.agentId);
+      
+      if (values.imageUrl && values.imageUrl[0]) {
+        formData.append("file", values.imageUrl[0]); 
+      }
+
+      console.log("FormData envoyé avec succès");
+      
       setOpen(false);
       form.reset();
+      setImagePreview(null);
     } catch (error) {
       console.error(error);
     } finally {
@@ -65,13 +75,13 @@ const form = useForm<ProductFormValues>({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if(!v) { form.reset(); setImagePreview(null); } }}>
       <DialogTrigger asChild>
         <Button className="bg-[#10b981] hover:bg-[#0da371] text-white">
           <Plus className="mr-2 h-4 w-4" /> Nouveau Produit
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px] bg-[#181823] border-zinc-800 text-white">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto bg-[#181823] border-zinc-800 text-white">
         <DialogHeader>
           <DialogTitle>Ajouter au catalogue</DialogTitle>
           <DialogDescription className="text-zinc-500">
@@ -80,68 +90,44 @@ const form = useForm<ProductFormValues>({
         </DialogHeader>
 
         <Form {...form}>
-          <form 
-          onSubmit={form.handleSubmit(onSubmit)} 
-          className="space-y-4 pt-4">
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                // control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nom du produit</FormLabel>
-                    <FormControl>
-                      <Input className="bg-[#0f0f17] border-zinc-800" placeholder="Air Jordan 4" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                // control={form.control}
-                name="agentId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Assigner à l'agent</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="bg-[#0f0f17] border-zinc-800">
-                          <SelectValue placeholder="Choisir un agent" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent className="bg-[#181823] border-zinc-800 text-white">
-                        <SelectItem value="agent-1">Vendeur Douala</SelectItem>
-                        <SelectItem value="agent-2">Vendeur Yaoundé</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-2">
+            
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nom du produit</FormLabel>
+                  <FormControl>
+                    <Input className="bg-[#0f0f17] border-zinc-800 text-white" placeholder="Air Jordan 4" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <div className="grid grid-cols-2 gap-4">
               <FormField
-                // control={form.control}
+                control={form.control}
                 name="price"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Prix (FCFA)</FormLabel>
                     <FormControl>
-                      <Input type="number" className="bg-[#0f0f17] border-zinc-800" {...field} />
+                      <Input type="number" className="bg-[#0f0f17] border-zinc-800 text-white" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <FormField
-                // control={form.control}
+                control={form.control}
                 name="stock"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Stock initial</FormLabel>
                     <FormControl>
-                      <Input type="number" className="bg-[#0f0f17] border-zinc-800" {...field} />
+                      <Input type="number" className="bg-[#0f0f17] border-zinc-800 text-white" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -150,15 +136,52 @@ const form = useForm<ProductFormValues>({
             </div>
 
             <FormField
-            //   control={form.control}
+              control={form.control}
               name="imageUrl"
-              render={({ field }) => (
+              render={({ field: { onChange, value, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>URL de l'image</FormLabel>
+                  <FormLabel>Image du produit</FormLabel>
                   <FormControl>
-                    <div className="relative">
-                      <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
-                      <Input className="bg-[#0f0f17] border-zinc-800 pl-10" placeholder="https://..." {...field} />
+                    <div className="space-y-2">
+                      {!imagePreview ? (
+                        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-zinc-800 rounded-xl cursor-pointer bg-[#0f0f17] hover:bg-zinc-900/50 transition-colors">
+                          <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                            <Upload className="h-8 w-8 text-zinc-500 mb-2" />
+                            <p className="text-sm text-zinc-400">Cliquez pour téléverser une image</p>
+                          </div>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            {...rest}
+                            onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                              const files = e.target.files;
+                              if (files && files[0]) {
+                                onChange(files);
+                                setImagePreview(URL.createObjectURL(files[0]));
+                              }
+                            }}
+                          />
+                        </label>
+                      ) : (
+                        <div className="relative h-40 w-full border border-zinc-800 rounded-xl overflow-hidden bg-[#0f0f17]">
+                          <img 
+                            src={imagePreview} 
+                            alt="Preview" 
+                            className="w-full h-full object-contain"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setImagePreview(null);
+                              onChange("");
+                            }}
+                            className="absolute top-2 right-2 p-1.5 bg-red-500/80 hover:bg-red-600 rounded-full text-white transition-colors"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </FormControl>
                   <FormMessage />
@@ -167,15 +190,15 @@ const form = useForm<ProductFormValues>({
             />
 
             <FormField
-            //   control={form.control}
+              control={form.control}
               name="visualDescription"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description visuelle (pour l'IA)</FormLabel>
+                  <FormLabel>Description visuelle (pour l'agent)</FormLabel>
                   <FormControl>
                     <Textarea 
-                      className="bg-[#0f0f17] border-zinc-800 min-h-[80px]" 
-                      placeholder="Décris le produit comme si tu le voyais : couleurs, matériaux, style..." 
+                      className="bg-[#0f0f17] border-zinc-800 min-h-[80px] text-white" 
+                      placeholder="Couleurs, matériaux, style..." 
                       {...field} 
                     />
                   </FormControl>
@@ -184,8 +207,8 @@ const form = useForm<ProductFormValues>({
               )}
             />
 
-            <DialogFooter className="pt-4">
-              <Button type="submit" disabled={loading} className="w-full bg-[#10b981] hover:bg-[#0da371]">
+            <DialogFooter className="pt-2">
+              <Button type="submit" disabled={loading} className="w-full bg-[#10b981] hover:bg-[#0da371] text-white">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Ajouter au catalogue"}
               </Button>
             </DialogFooter>

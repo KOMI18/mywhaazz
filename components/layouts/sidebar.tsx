@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 const menuItems = [
-  { name: "Vue d'ensemble", href: "/", icon: LayoutDashboard },
+  { name: "Vue d'ensemble", href: "/dashboard", icon: LayoutDashboard },
   { name: "Mes Agents", href: "/dashboard/agents", icon: Users },
   { name: "Catalogue", href: "/dashboard/products", icon: ShoppingBag },
   { name: "Commandes", href: "/dashboard/orders", icon: MessageSquare },
