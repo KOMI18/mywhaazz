@@ -60,7 +60,7 @@ export function AddAgentModal({ onSuccess }: AddAgentModalProps) {
     setIsLoading(true);
     try {
       // APPEL AU BACKEND
-      // await AgentService.create(values);
+      await AgentService.create(values);
       
       toast.success("Agent créé avec succès !");
       setOpen(false);

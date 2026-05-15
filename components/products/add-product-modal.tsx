@@ -26,6 +26,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ProductService } from "@/services/produit.service";
+import { toast } from "sonner";
 
 export function AddProductModal() {
   const [open, setOpen] = useState(false);
@@ -49,20 +51,9 @@ export function AddProductModal() {
   async function onSubmit(values: z.infer<typeof productSchema>) {
     setLoading(true);
     try {
-      const formData = new FormData();
-      formData.append("name", values.name);
-      // Conversion sécurisée en nombre pour votre base de données / API
-      formData.append("price", Number(values.price).toString());
-      formData.append("stock", Number(values.stock).toString());
-      formData.append("category", values.category);
-      formData.append("visualDescription", values.visualDescription);
-      formData.append("agentId", values.agentId);
-      
-      if (values.imageUrl && values.imageUrl[0]) {
-        formData.append("file", values.imageUrl[0]); 
-      }
+      await ProductService.create(values);
 
-      console.log("FormData envoyé avec succès");
+       toast.success("Produit ajouté avec succès !");
       
       setOpen(false);
       form.reset();
