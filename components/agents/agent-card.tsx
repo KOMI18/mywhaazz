@@ -8,14 +8,14 @@ import { DeleteAgentModal } from "./delete-agent-model";
 
 interface AgentCardProps {
   agent: Agent;
-  onclose: (id : String) => void
+  // onclose: (id : String) => void
 }
 
-export function AgentCard({ agent , onclose }: AgentCardProps) {
+export function AgentCard({ agent  }: AgentCardProps) {
   const isConnected = agent.status === 'CONNECTED';
-  const handleclose = () => {
-    onclose(agent.id);
-  }
+  // const handleclose = () => {
+  //   onclose(agent.id);
+  // }
   return (
     <Card className="overflow-hidden bg-[#181823] transition-all hover:shadow-md border-border/50">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -44,7 +44,7 @@ export function AgentCard({ agent , onclose }: AgentCardProps) {
                 <Wifi className="h-4 w-4" />
              </Link>
           </Button>
-           <DeleteAgentModal onclose={handleclose} agent={agent} />
+           <DeleteAgentModal agent={agent} />
         </div>
       </CardContent>
     </Card>

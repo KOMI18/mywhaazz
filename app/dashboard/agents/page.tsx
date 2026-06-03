@@ -6,28 +6,17 @@ import { Agent } from "@/types/agent";
 import { AddAgentModal } from "@/components/agents/add-agent-modal";
 import { AgentService } from "@/services/agent.service";
 import { toast } from "sonner"; 
+import { useAgentStore } from "@/store/useAgenteStore";
 
 export default function AgentsPage() {
-  const [agents, setAgents] = useState<Agent[]>([]);
-  const [loading, setLoading] = useState(true);
+  // const [agents, setAgents] = useState<Agent[]>([]);
+  // const [loading, setLoading] = useState(true);
+  const { agents, loading, fetchAgents, deleteAgent } = useAgentStore();
+  
 
-  const fetchAgents = async () => {
-    try {
-      const data = await AgentService.getAll();
-      setAgents(data);
-    } catch (error) {
-      toast.error("Impossible de charger les agents");
-    } finally {
-      setLoading(false);
-    }
-  };
-  const refreshList = (id : String) => {
-    setAgents(prev => prev.filter(agent => agent.id !== id));
-    toast.success("Agent supprimé");
-  }
-  useEffect(() => {
+ useEffect(() => {
     fetchAgents();
-  }, []);
+  }, [fetchAgents]);
 
   return (
     <div className="space-y-8">
@@ -52,7 +41,7 @@ export default function AgentsPage() {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {agents.length > 0 ? (
             agents.map((agent) => (
-              <AgentCard key={agent.id} agent={agent} onclose={(id : String) => refreshList(id)} />
+              <AgentCard key={agent.id} agent={agent} />
             ))
           ) : (
             <div className="col-span-full py-20 text-center border-2 border-dashed border-zinc-800 rounded-xl">

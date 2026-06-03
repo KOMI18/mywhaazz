@@ -9,7 +9,9 @@ import {
   ShoppingBag, 
   MessageSquare, 
   Settings,
-  Zap
+  Zap,
+  Book,
+  Calendar
 } from "lucide-react";
 
 const menuItems = [
@@ -17,7 +19,9 @@ const menuItems = [
   { name: "Mes Agents", href: "/dashboard/agents", icon: Users },
   { name: "Catalogue", href: "/dashboard/products", icon: ShoppingBag },
   { name: "Commandes", href: "/dashboard/orders", icon: MessageSquare },
+  { name: "Reservation", href: "/dashboard/booking", icon: Calendar },
   { name: "Paramètres", href: "/dashboard/settings", icon: Settings },
+
 ];
 
 export function Sidebar() {

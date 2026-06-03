@@ -15,26 +15,16 @@ import { AgentService } from "@/services/agent.service";
 import { useState } from "react";
 import { set } from "zod";
 import { toast } from "sonner";
+import { useAgentStore } from "@/store/useAgenteStore";
 interface AgentCardProps {
   agent: Agent;
-  onclose: () => void
+//   onclose: () => void
 }
-export const DeleteAgentModal = ({ agent , onclose }: AgentCardProps ) => {
+export const DeleteAgentModal = ({ agent  }: AgentCardProps ) => {
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const handleDelete = () => {
-        try{
-            setLoading(true);
-            AgentService.delete(agent.id);
-            toast.success("Agent supprimé");
-            onclose();
-            setDeleteModalOpen(false);
-        }catch(error){
-            console.log(error);
-        }finally{
-            setLoading(false);
-        }
-    }
+    const { deleteAgent ,  loading} = useAgentStore();
+
+   
     return (
         <Dialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
             <DialogTrigger asChild>
@@ -57,7 +47,7 @@ export const DeleteAgentModal = ({ agent , onclose }: AgentCardProps ) => {
                     <DialogClose asChild>
                         <Button 
                         disabled={loading} 
-                        onClick={handleDelete} 
+                        onClick={() => deleteAgent(agent.id)} 
                         variant="destructive">
                             {loading && <span className="mr-2">Suppression ...</span>}
                             Supprimer

@@ -26,9 +26,11 @@ import { AgentService } from "@/services/agent.service";
 import { Agent, AgentStatus } from "@/types/agent";
 import { toast } from "sonner";
 import { useSocket } from "@/contexts/SocketContext";
+import { useAgentStore } from "@/store/useAgenteStore";
 export default function AgentDetailsPage({ params }: { params: Promise<{ agentId: string }> }) {
   const [agent, setAgent] = useState<Agent | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const {getOnAgent , loading , updateAgent} = useAgentStore();
   const [isLogout, setLogoutInstance] = useState(false);
   const [qrCode, setQrCode] = useState<string | null>(null);
   const [loadingQr, setLoadingQr] = useState(false);
@@ -39,7 +41,8 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
   // 1. Charger les données de l'agent
   const loadAgent = useCallback(async () => {
     try {
-      const data = await AgentService.getOne(agentId);
+      const data = await getOnAgent(agentId);
+      if(!data) return;
       setAgent(data);
       
       setSystemPrompt(data.systemPrompt || "");
@@ -99,9 +102,8 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await AgentService.update(agentId, {
-        name: agent?.name,
-        systemPrompt: systemPrompt,
+      await updateAgent(agentId, {
+        systemPrompt,
       });
     
       toast.success("Configuration enregistrée");
@@ -125,8 +127,8 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
     }
     
   };
-  if (!agent) return <div className="p-10 text-white">Chargement...</div>;
-
+  if (loading ) return <div className="p-10 text-white">Chargement...</div>;
+  if(!agent) return <div className="p-10 text-white">Agent introuvable</div>;
   return (
     <div className="space-y-6">
       {/* Header */}
