@@ -86,7 +86,7 @@ export default function ServicesPage() {
               name="agentId"
               render={({ field }) => (
                 <FormItem className="space-y-1.5">
-                  <Label>Agent assigné</Label>
+                  <Label className="text-white">Selectionner un agent pour voir ses prestations</Label>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger className="h-11 bg-[#0a0a12] border-zinc-800 text-white focus:ring-emerald-500/30">

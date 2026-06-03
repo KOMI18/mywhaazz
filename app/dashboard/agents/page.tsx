@@ -9,8 +9,7 @@ import { toast } from "sonner";
 import { useAgentStore } from "@/store/useAgenteStore";
 
 export default function AgentsPage() {
-  // const [agents, setAgents] = useState<Agent[]>([]);
-  // const [loading, setLoading] = useState(true);
+
   const { agents, loading, fetchAgents, deleteAgent } = useAgentStore();
   
 
