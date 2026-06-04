@@ -6,17 +6,28 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { format, addMonths, getDay , subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isToday } from "date-fns";
 import { fr } from "date-fns/locale";
+import { QuickAddSlotModal } from "../agents/QuickAddSlotModal";
+import { Resource } from "@/types/booking";
 
 interface ServicesCalendarProps {
-  services: any[]; // Vos ressources / prestations contenant les availabilities
+  services: Resource[]; // Vos ressources / prestations contenant les availabilities
 }
 
-export function ServicesCalendarView({ services }: ServicesCalendarProps) {
+export function ServicesCalendarView({ services = [] }: ServicesCalendarProps) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  
+  // Gérer l'ID de la ressource sélectionnée pour l'ajout de créneaux
+  // On initialise par défaut avec le premier service s'il y en a un
+  const [selectedResourceId, setSelectedResourceId] = useState<string>(
+    services[0]?.id || ""
+  );
 
-  // 1. Extraire TOUTES les sessions (availabilities) de TOUS les services pour les afficher sur l'agenda
-  const allSessions = services.flatMap((service) =>
+  // Trouver dynamiquement l'objet de la ressource sélectionnée
+  const activeResource = services.find(s => s.id === selectedResourceId) || services[0];
+
+  // 1. Extraire TOUTES les sessions en protégeant contre les valeurs indéfinies
+  const allSessions = (services || []).flatMap((service) =>
     (service.availabilities || []).map((av: any) => ({
       ...av,
       serviceTitle: service.title,
@@ -90,10 +101,7 @@ export function ServicesCalendarView({ services }: ServicesCalendarProps) {
           ))}
           {daysInMonth.map((day, idx) => {
             const isSelected = isSameDay(day, selectedDate);
-            
-            // Trouver si ce jour précis possède au moins une session planifiée
             const daySessions = allSessions.filter((s) => s.specificDate && isSameDay(new Date(s.specificDate), day));
-            const hasSessions = daySessions.length > 0;
 
             return (
               <button
@@ -108,12 +116,10 @@ export function ServicesCalendarView({ services }: ServicesCalendarProps) {
                   ${isToday(day) && !isSelected ? 'border-emerald-500 text-emerald-500 bg-emerald-500/5' : ''}
                 `}
               >
-                {/* Numéro du jour */}
                 <span className={`text-xs px-1.5 py-0.5 rounded-md ${isSelected ? 'bg-white/20 font-bold' : 'text-zinc-400 group-hover:text-white'}`}>
                   {format(day, "d")}
                 </span>
 
-                {/* Mini-badges de sessions à l'intérieur de la case du calendrier */}
                 <div className="w-full space-y-1 mt-2">
                   {daySessions.slice(0, 2).map((session, sIdx) => (
                     <div 
@@ -141,7 +147,7 @@ export function ServicesCalendarView({ services }: ServicesCalendarProps) {
 
       {/* 📑 BLOC DE DROITE : Panneau Latéral d'Inspection (4 colonnes) */}
       <div className="lg:col-span-4 space-y-4 w-full">
-        <Card className="bg-[#181823] border-zinc-800 p-6 rounded-xl min-h-[440px] flex flex-col justify-between">
+        <Card className="bg-[#181823] border-zinc-800 p-6 rounded-xl min-h-[480px] flex flex-col justify-between">
           <div>
             <div className="border-b border-zinc-800 pb-3 mb-4">
               <span className="text-[10px] font-bold tracking-widest text-emerald-500 uppercase">Planning du jour</span>
@@ -151,7 +157,7 @@ export function ServicesCalendarView({ services }: ServicesCalendarProps) {
             </div>
 
             {/* Liste scrollable des cours/RDV du jour sélectionné */}
-            <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
+            <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
               {selectedDaySessions.length === 0 ? (
                 <div className="text-center py-12 bg-[#0f0f17]/50 border border-dashed border-zinc-800 rounded-xl px-4">
                   <p className="text-xs text-zinc-500 italic">Aucune prestation ou session planifiée pour cette journée.</p>
@@ -160,7 +166,7 @@ export function ServicesCalendarView({ services }: ServicesCalendarProps) {
                 selectedDaySessions.map((session, index) => (
                   <div 
                     key={index} 
-                    className="p-3.5 bg-[#0f0f17] rounded-xl border border-zinc-800/80 hover:border-zinc-700 transition-all space-y-2 group animate-in fade-in duration-200"
+                    className="p-3.5 bg-[#0f0f17] rounded-xl border border-zinc-800/80 hover:border-zinc-700 transition-all space-y-2 group"
                   >
                     <div className="flex justify-between items-start gap-2">
                       <div>
@@ -191,9 +197,33 @@ export function ServicesCalendarView({ services }: ServicesCalendarProps) {
             </div>
           </div>
 
-          <p className="text-[11px] text-zinc-600 text-center border-t border-zinc-800/80 pt-4 mt-4">
-            Les modifications d'horaires se répercutent automatiquement sur les réservations WhatsApp.
-          </p>
+          {/* Bouton d'action et sélecteur de prestation regroupés au pied du panneau droit */}
+          <div className="mt-4 pt-4 border-t border-zinc-800/60 space-y-3">
+            {services.length > 1 && (
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Planifier pour :</label>
+                <select 
+                  value={selectedResourceId} 
+                  onChange={(e) => setSelectedResourceId(e.target.value)}
+                  className="w-full h-9 rounded-lg bg-[#0f0f17] border border-zinc-800 text-xs text-zinc-300 px-2 focus:outline-none focus:border-emerald-500"
+                >
+                  {services.map(s => (
+                    <option key={s.id} value={s.id}>{s.title}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            
+            {activeResource ? (
+              <QuickAddSlotModal 
+                resourceId={activeResource.id} 
+                bookingType={activeResource.bookingType}
+                selectedDate={selectedDate} 
+              />
+            ) : (
+              <p className="text-[11px] text-zinc-600 italic text-center">Créez d'abord une prestation pour planifier des créneaux.</p>
+            )}
+          </div>
         </Card>
       </div>
 

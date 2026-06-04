@@ -25,6 +25,7 @@ import {
 import * as z from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { QuickAddSlotModal } from "@/components/agents/QuickAddSlotModal";
 
 export const agentSchema = z.object({
   agentId: z.string().min(1, "Veuillez Sélectionner un agent"),
@@ -124,7 +125,8 @@ export default function ServicesPage() {
       {/* Vue Calendrier Dynamique */}
       {/* Note : si ton store de booking met à jour la variable 'booking', tu devrais peut-être passer services={booking} ici */}
       <ServicesCalendarView services={booking} />
-     
+      
     </div>
+    
   );
 }

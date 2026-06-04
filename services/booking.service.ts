@@ -1,5 +1,6 @@
 import api from "@/lib/api";
-import { Resource , RessourceDTO } from "@/types/booking";
+import { Availability, Resource , RessourceDTO } from "@/types/booking";
+import { id } from "date-fns/locale";
 
 export const BookingService = {
     create: async (agentData: Resource): Promise<Resource> => {
@@ -10,5 +11,8 @@ export const BookingService = {
         const { data } = await api.get<Resource[]>(`/booking/getall?agentId=${id}`);
         return data;
     },
-
+    quickAddSlot : async (ressourceId: string , slotData:Partial<Availability>[] ) : Promise<Resource> => {
+        const { data } = await api.put<Resource>(`/booking/resource/availabilities` , {id : ressourceId , availabilities:slotData})
+        return data ;
+    }
 };
