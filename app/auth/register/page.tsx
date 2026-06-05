@@ -17,7 +17,7 @@ export default function OnboardingWizard() {
     name: "",
     email: "",
     password: "",
-    modules: []
+    module: []
   });
   const [confirPassword , setConfirmPassword] = useState("");
   const [selectedModules, setSelectedModules] = useState<string[]>(["booking_management", "faq_support"]);
@@ -38,7 +38,7 @@ export default function OnboardingWizard() {
   };
 
   const handleStep2Submit = async () => {
-    accountData.modules = selectedModules;
+    accountData.module = selectedModules;
     console.log(accountData);
     await register(accountData, confirPassword);
     setStep(3);
