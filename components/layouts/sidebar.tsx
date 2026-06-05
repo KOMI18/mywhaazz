@@ -46,6 +46,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   // Extraction sécurisée des modules de l'utilisateur (on prévoit un tableau vide par défaut si pas connecté)
   const userModules = user?.module || [];
+  console.log('user' , user);
   console.log('user module' , userModules);
   return (
     <aside 
