@@ -12,19 +12,27 @@ import {
   Zap,
   Calendar,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  BookIcon
 } from "lucide-react";
+import { useUserAuthStore } from "@/store/userAuthStore";
 
+// 1. On structure le menu en ajoutant le module requis pour afficher chaque onglet
 const menuItems = [
   { name: "Vue d'ensemble", href: "/dashboard", icon: LayoutDashboard },
   { name: "Mes Agents", href: "/dashboard/agents", icon: Users },
-  { name: "Catalogue", href: "/dashboard/products", icon: ShoppingBag },
-  { name: "Commandes", href: "/dashboard/orders", icon: MessageSquare },
-  { name: "Reservation", href: "/dashboard/booking", icon: Calendar },
+  
+  // Onglets visibles uniquement si le module "Ventes" (salling_product) est actif
+  { name: "Catalogue", href: "/dashboard/products", icon: ShoppingBag, requiredModule: "salling_product" },
+  { name: "Commandes", href: "/dashboard/orders", icon: MessageSquare, requiredModule: "salling_product" },
+  
+  // Onglets visibles uniquement si le module "Gestion des Réservations" (booking_management) est actif
+  { name: "Events", href: "/dashboard/event", icon: BookIcon, requiredModule: "booking_management" },
+  { name: "Reservations", href: "/dashboard/booking", icon: Calendar, requiredModule: "booking_management" },
+
   { name: "Paramètres", href: "/dashboard/settings", icon: Settings },
 ];
 
-// Typage des propriétés reçues par la Sidebar
 interface SidebarProps {
   isCollapsed: boolean;
   onToggle: () => void;
@@ -32,12 +40,18 @@ interface SidebarProps {
 
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const pathname = usePathname();
+  
+  // 2. On récupère l'utilisateur depuis ton store Zustand
+  const { user, loading } = useUserAuthStore();
 
+  // Extraction sécurisée des modules de l'utilisateur (on prévoit un tableau vide par défaut si pas connecté)
+  const userModules = user?.module || [];
+  console.log('user module' , userModules);
   return (
     <aside 
       className={cn(
         "hidden flex-col bg-sidebar text-white md:flex transition-all duration-300 relative border-r border-zinc-800 h-full",
-        isCollapsed ? "w-20" : "w-64" // La largeur change selon l'état
+        isCollapsed ? "w-20" : "w-64"
       )}
     >
       {/* Bouton pour réduire/ouvrir */}
@@ -58,21 +72,26 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         </div>
       </div>
 
-      {/* Navigation */}
+      {/* Navigation Dynamique */}
       <nav className="flex-1 space-y-1 px-3 py-4">
         {menuItems.map((item) => {
+          // 3. LOGIQUE DE FILTRAGE : Si l'onglet demande un module et que le user ne l'a pas, on ne l'affiche pas
+          if (item.requiredModule && !userModules.includes(item.requiredModule)) {
+            return null;
+          }
+
           const isActive = pathname === item.href;
           return (
             <Link
               key={item.href}
               href={item.href}
-              title={isCollapsed ? item.name : undefined} // Tooltip si réduit
+              title={isCollapsed ? item.name : undefined}
               className={cn(
                 "group flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
                 isActive 
                   ? "bg-primary/10 text-primary" 
                   : "text-zinc-400 hover:bg-zinc-900 hover:text-white",
-                isCollapsed && "justify-center px-0" // Centre l'icône si réduit
+                isCollapsed && "justify-center px-0"
               )}
             >
               <item.icon className={cn(

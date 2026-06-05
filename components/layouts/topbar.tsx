@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import Cookies from "js-cookie";
 import { AuthServices } from "@/services/auth.service";
+import { useUserAuthStore } from "@/store/userAuthStore";
 
 // Duplication des items pour le menu mobile (ou à exporter depuis sidebar.tsx)
 const menuItems = [
@@ -30,7 +31,8 @@ const menuItems = [
 export function Topbar() {
   const router = useRouter();
   const pathname = usePathname();
-
+  const {user , loading} = useUserAuthStore();
+  console.log('user',user);
   const logout = async () => {
     try {
       await AuthServices.logout();
@@ -117,7 +119,7 @@ export function Topbar() {
                 <AvatarFallback className="bg-primary/10 text-primary">PK</AvatarFallback>
               </Avatar>
               <div className="flex flex-col items-start hidden lg:flex">
-                <span className="text-sm text-primary font-semibold leading-none">Parfait Kom</span>
+                <span className="text-sm text-primary font-semibold leading-none">{user?.name}</span>
                 <span className="text-[11px] text-muted-foreground">Admin</span>
               </div>
               <ChevronDown className="h-4 w-4 text-muted-foreground" />

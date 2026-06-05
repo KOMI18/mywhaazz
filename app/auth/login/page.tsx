@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { AuthServices } from "@/services/auth.service";
-
+import { useUserAuthStore } from "@/store/userAuthStore";
 const loginSchema = z.object({
   email: z.string().email("Email invalide"),
   password: z.string().min(6, "Minimum 6 caractères"),
@@ -22,7 +22,7 @@ const loginSchema = z.object({
 export default function LoginPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-
+  const { login } = useUserAuthStore();
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
@@ -31,7 +31,7 @@ export default function LoginPage() {
   const onSubmit = async (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
     try {
-      const data = await AuthServices.login(values);
+      const data = await login(values);
       
       toast.success("Heureux de vous revoir !");
       router.push("/dashboard");
@@ -88,7 +88,11 @@ export default function LoginPage() {
                 {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Se connecter"}
               </Button>
             </form>
+            <span className="mt-10">
+              Pas encore inscrit ? <a href="/auth/register" className="text-primary hover:underline">S'inscrire</a>
+            </span>
           </Form>
+
         </CardContent>
       </Card>
     </div>
