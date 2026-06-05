@@ -30,7 +30,7 @@ const menuItems = [
   { name: "Events", href: "/dashboard/event", icon: BookIcon, requiredModule: "booking_management" },
   { name: "Reservations", href: "/dashboard/booking", icon: Calendar, requiredModule: "booking_management" },
 
-  { name: "Paramètres", href: "/dashboard/settings", icon: Settings },
+  // { name: "Paramètres", href: "/dashboard/settings", icon: Settings },
 ];
 
 interface SidebarProps {

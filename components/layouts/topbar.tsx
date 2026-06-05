@@ -126,7 +126,7 @@ export function Topbar() {
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>Mon Compte</DropdownMenuLabel>
+            {/* <DropdownMenuLabel>Mon Compte</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="cursor-pointer">
               <User className="mr-2 h-4 w-4" /> Profil
@@ -134,7 +134,7 @@ export function Topbar() {
             <DropdownMenuItem className="cursor-pointer">
               <Settings className="mr-2 h-4 w-4" /> Paramètres
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator /> */}
             <DropdownMenuItem onClick={logout} className="text-destructive cursor-pointer focus:bg-destructive/10 focus:text-destructive">
               <LogOut className="mr-2 h-4 w-4" /> Déconnexion
             </DropdownMenuItem>

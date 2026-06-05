@@ -225,6 +225,9 @@ export default function OnboardingWizard() {
                 Créer mon premier agent
               </Button>
             </div>
+            <span>
+              Deja un compte ? <a href="/auth/login" className="text-emerald-400 hover:underline">Se connecter</a>
+            </span>
           </Card>
         )}
 

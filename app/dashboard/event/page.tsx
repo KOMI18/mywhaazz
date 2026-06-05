@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, Calendar, MessageSquare, CheckCircle2, XCircle, AlertCircle, RefreshCw } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,60 +9,40 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "sonner";
-
+import { useBookingStore } from "@/store/useBookingStore";
+import { get } from "http";
 // Simulation de données (À remplacer par ton store Zustand ou un fetch API)
-const MOCK_BOOKINGS = [
-  {
-    id: "B-9841",
-    clientName: "Marc Zoua",
-    clientPhone: "+237699999999",
-    serviceTitle: "Séance Pilates Matwork",
-    date: new Date(),
-    timeSlot: "08:30 - 09:30",
-    price: 15000,
-    status: "CONFIRMED",
-    paymentStatus: "PAID"
-  },
-  {
-    id: "B-9842",
-    clientName: "Sandrine Eboué",
-    clientPhone: "+237677777777",
-    serviceTitle: "Coaching Privé Solo",
-    date: new Date(),
-    timeSlot: "11:00 - 12:00",
-    price: 25000,
-    status: "PENDING",
-    paymentStatus: "UNPAID"
-  },
-  {
-    id: "B-9843",
-    clientName: "Jean-Pierre Dikoume",
-    clientPhone: "+237655555555",
-    serviceTitle: "Séance Pilates Matwork",
-    date: new Date(Date.now() + 86400000), // Demain
-    timeSlot: "17:30 - 18:30",
-    price: 15000,
-    status: "CANCELLED",
-    paymentStatus: "UNPAID"
-  }
-];
 
 export default function ClientBookingsPage() {
-  const [bookings, setBookings] = useState(MOCK_BOOKINGS);
+  // const [bookings, setBookings] = useState(MOCK_BOOKINGS);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const { getbooking , event  } = useBookingStore();
+  const bookings = event || []; 
 
-  // Filtrage dynamique
+  // 2. Chargement des données au montage du composant
+  useEffect(() => {
+    getbooking();
+  }, [getbooking]); // Ajout de getbooking dans les dépendances pour les règles d'ESLint
+
+  // 3. Filtrage dynamique 100% sécurisé
   const filteredBookings = bookings.filter((b) => {
-    const matchesSearch = b.clientName.toLowerCase().includes(search.toLowerCase()) || 
-                          b.serviceTitle.toLowerCase().includes(search.toLowerCase()) ||
-                          b.id.toLowerCase().includes(search.toLowerCase());
+    // Sécurité : On s'assure que les propriétés existent avant de faire un .toLowerCase()
+    const clientName = b?.clientName?.toLowerCase() || "";
+    const serviceTitle = b?.serviceTitle?.toLowerCase() || "";
+    const bookingId = b?.id?.toLowerCase() || "";
+    const searchLower = search.toLowerCase();
+
+    const matchesSearch = 
+      clientName.includes(searchLower) || 
+      serviceTitle.includes(searchLower) ||
+      bookingId.includes(searchLower);
     
     const matchesStatus = statusFilter === "ALL" || b.status === statusFilter;
     
     return matchesSearch && matchesStatus;
   });
-
+  
   // Action pour ouvrir une discussion WhatsApp pré-remplie
   const handleWhatsAppContact = (phone: string, clientName: string, serviceTitle: string, time: string) => {
     const message = `Bonjour ${clientName}, je vous contacte concernant votre réservation pour la séance de "${serviceTitle}" prévue à ${time}.`;

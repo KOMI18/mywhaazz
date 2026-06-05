@@ -15,6 +15,17 @@ export interface RessourceDTO {
     message:  string;
     resource: Resource;
 }
+export interface Booking {
+  id: string;
+  clientName: string;
+  clientPhone: string;
+  serviceTitle: string;
+  date: Date;
+  timeSlot: string;
+  price: number;
+  status: "CONFIRMED" | "PENDING" | "CANCELLED";
+  paymentStatus: "PAID" | "UNPAID";
+}
 
 export interface Resource {
     id:             string;

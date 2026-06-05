@@ -1,19 +1,21 @@
 import { create } from "zustand";
-import { RessourceDTO , Resource, Availability } from "@/types/booking";
+import { RessourceDTO , Resource, Availability, Booking } from "@/types/booking";
 import { BookingService } from "@/services/booking.service";
 import { stat } from "fs";
 interface BookingState {
     booking: Resource[];
     loading: boolean;
-   
+    event:Booking[];
     create: (agentData: Resource) => Promise<boolean | undefined>;
     getRessource: (id: string) => Promise<Resource[] | undefined>;
     quickAddSlot : (id : string , slotData:Partial<Availability>[]) => void;
+    getbooking : () => Promise<void>;
 }
 
 export const useBookingStore = create<BookingState>((set, get) => ({
     booking: [],
     loading: false,
+    event:[],
     create: async (agentData: Resource) => {
         try{
         set({ loading: true });
@@ -27,7 +29,18 @@ export const useBookingStore = create<BookingState>((set, get) => ({
         }
       
     },
-
+    getbooking: async () => {
+        try{
+            set({ loading: true });
+            const data  = await BookingService.getbooking();
+            set({event: data});
+        }catch(e){
+            console.log(e);
+        } finally {
+            set({ loading: false });
+        }
+        
+    },
     getRessource: async (id: string) => {
         try{
             set({ loading: true });
@@ -58,4 +71,5 @@ export const useBookingStore = create<BookingState>((set, get) => ({
         set({ loading: false });
     }
 }
+
 }));
