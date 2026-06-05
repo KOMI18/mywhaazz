@@ -34,14 +34,20 @@ export function Topbar() {
   const {user , loading} = useUserAuthStore();
   console.log('user',user);
   const logout = async () => {
-    try {
-      await AuthServices.logout();
-      localStorage.removeItem("user");
-      router.push('/auth/login');
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  try {
+    // 1. On appelle le back pour supprimer le cookie HTTP-Only
+    await AuthServices.logout();
+    useUserAuthStore.getState().logout(); 
+    
+  
+    window.location.href = '/auth/login';
+    
+  } catch (error) {
+    console.error("Erreur lors du logout:", error);
+    // En cas d'échec réseau, on force quand même la sortie côté client
+    window.location.href = '/auth/login';
+  }
+};
 
   return (
     <header className="flex h-16 items-center justify-between border-b border-border bg-sidebar px-4 md:px-8">
