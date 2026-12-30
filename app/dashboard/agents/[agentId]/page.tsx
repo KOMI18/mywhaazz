@@ -35,6 +35,7 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
   const [qrCode, setQrCode] = useState<string | null>(null);
   const [loadingQr, setLoadingQr] = useState(false);
   const [systemPrompt, setSystemPrompt] = useState("");
+  const [paymentInfo, setPaymentInfo] = useState("");
    const resolvedParams = use(params);
    const { socket, isConnected } = useSocket();
   const agentId = resolvedParams.agentId;
@@ -46,6 +47,7 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
       setAgent(data);
       
       setSystemPrompt(data.systemPrompt || "");
+      setPaymentInfo(data.paymentInfo || "");
     } catch (err) {
       toast.error("Erreur lors du chargement de l'agent");
     }
@@ -99,7 +101,7 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
     setIsSaving(true);
     try {
       // Le store affiche le résultat (succès ou erreur)
-      await updateAgent(agentId, { systemPrompt });
+      await updateAgent(agentId, { systemPrompt, paymentInfo });
     } catch (err) {
       toast.error("Erreur lors de la sauvegarde");
     } finally {
@@ -157,6 +159,25 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
                 onChange={(e) => setSystemPrompt(e.target.value)}
                 placeholder="Décrivez le comportement de l'agent..."
                 className="min-h-[350px] bg-[#0f0f17] border-zinc-800 text-zinc-300 resize-none focus:border-primary/50"
+              />
+            </CardContent>
+          </Card>
+          <Card className="bg-[#181823] border-zinc-800">
+            <CardHeader>
+              <CardTitle className="text-white">Paiement</CardTitle>
+              <CardDescription>
+                Numéro Mobile Money que l&apos;agent communique à vos clients après une commande. S&apos;il est vide, l&apos;agent indique que vous les recontacterez.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Label htmlFor="paymentInfo" className="text-zinc-300">Numéro de paiement</Label>
+              <Input
+                id="paymentInfo"
+                value={paymentInfo}
+                maxLength={200}
+                onChange={(e) => setPaymentInfo(e.target.value)}
+                placeholder="Ex: Orange Money 6XX XX XX XX (Nom du compte)"
+                className="bg-[#0f0f17] border-zinc-800 text-white focus:border-primary/50"
               />
             </CardContent>
           </Card>

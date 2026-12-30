@@ -35,6 +35,7 @@ const formSchema = z.object({
   businessName: z.string().min(2, "Le nom de l'entreprise est requis"),
   domain: z.string().min(2, "Veuillez préciser votre domaine (ex: Restauration)"),
   businessGoal: z.string().min(10, "Décrivez l'objectif de l'IA"),
+  paymentInfo: z.string().max(200, "200 caractères maximum").optional(),
 });
 
 interface AddAgentModalProps {
@@ -53,6 +54,7 @@ export function AddAgentModal({ onSuccess }: AddAgentModalProps) {
       businessName: "",
       domain: "",
       businessGoal: "",
+      paymentInfo: "",
     },
   });
 
@@ -148,6 +150,23 @@ export function AddAgentModal({ onSuccess }: AddAgentModalProps) {
                     <FormControl>
                      <Textarea className="bg-[#0f0f17] border-zinc-800 text-white focus:border-primary/50" placeholder="Ex: Aider les clients à réserver une chambre..." {...field} />
                     </FormControl>                    
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="paymentInfo"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Numéro de paiement (facultatif)</FormLabel>
+                    <FormControl>
+                      <Input
+                        className="bg-[#0f0f17] border-zinc-800 text-white focus:border-primary/50"
+                        placeholder="Ex: Orange Money 6XX XX XX XX (Nom du compte)"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-red-400" />
                   </FormItem>
                 )}
               />

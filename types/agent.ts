@@ -5,6 +5,7 @@ export interface Agent {
   name: string;
   instanceName: string;
   systemPrompt?: string | null;
+  paymentInfo?: string | null;
   isActive: boolean;
   status: AgentStatus; 
   userId: string;
@@ -14,4 +15,5 @@ export interface Agent {
 export interface CreateAgentDTO {
   name: string;
   systemPrompt?: string;
+  paymentInfo?: string;
 }
