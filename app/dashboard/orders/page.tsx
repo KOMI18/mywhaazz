@@ -39,7 +39,7 @@ function formatWhatsAppPhone(rawPhone: string): string {
 
 const statusMap = {
   PENDING: { label: "En attente", class: "bg-orange-500/10 text-orange-500 border-orange-500/20" },
-  PAID: { label: "Payé", class: "bg-[#10b981]/10 text-[#10b981] border-[#10b981]/20" },
+  PAID: { label: "Payé", class: "bg-[#1a9465]/10 text-[#1a9465] border-[#1a9465]/20" },
   SHIPPED: { label: "Expédié", class: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
   CANCELLED: { label: "Annulé", class: "bg-red-500/10 text-red-400 border-red-500/20" },
 };
@@ -87,15 +87,15 @@ export default function OrdersPage() {
   return (
     <div className="space-y-6 p-4 md:p-0">
       <div>
-        <h1 className="text-xl md:text-2xl text-primary font-bold text-white">Commandes</h1>
+        <h1 className="text-xl md:text-2xl text-emerald-400 font-bold text-white">Commandes</h1>
         <p className="text-zinc-500 text-xs md:text-sm">Suivez les ventes générées par vos agents WhatsApp.</p>
       </div>
 
-      <Card className="bg-[#181823] border-zinc-800 overflow-hidden">
+      <Card className="bg-[#12201a] border-zinc-800 overflow-hidden">
         {/* Conteneur responsive pour empêcher le débordement sur petit écran */}
         <div className="w-full overflow-x-auto scrollbar-thin">
           <Table className="min-w-[800px] w-full">
-            <TableHeader className="bg-[#0f0f17]">
+            <TableHeader className="bg-[#0a1511]">
               <TableRow className="border-zinc-800 hover:bg-transparent">
                 <TableHead className="text-zinc-400 w-28">ID Commande</TableHead>
                 <TableHead className="text-zinc-400">Client</TableHead>
@@ -112,7 +112,7 @@ export default function OrdersPage() {
                 <TableRow>
                   <TableCell colSpan={8} className="text-center py-8 text-zinc-500">
                     <div className="flex items-center justify-center gap-2">
-                      <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                      <Loader2 className="h-5 w-5 animate-spin text-emerald-400" />
                       Chargement des commandes en cours...
                     </div>
                   </TableCell>
@@ -172,7 +172,7 @@ export default function OrdersPage() {
                             aria-label="Changer le statut"
                             value={order.status}
                             onChange={(e) => handleStatusChange(order.id, e.target.value as Order["status"])}
-                            className="h-8 rounded-lg bg-[#0f0f17] border border-zinc-800 text-xs text-zinc-300 px-2"
+                            className="h-8 rounded-lg bg-[#0a1511] border border-zinc-800 text-xs text-zinc-300 px-2"
                           >
                             {Object.entries(statusMap).map(([value, { label }]) => (
                               <option key={value} value={value}>{label}</option>

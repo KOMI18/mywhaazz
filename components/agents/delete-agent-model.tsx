@@ -32,7 +32,7 @@ export const DeleteAgentModal = ({ agent  }: AgentCardProps ) => {
               <Trash className="h-4 w-4 color-red" />
           </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] bg-[#181823] border-zinc-800 text-white">
+            <DialogContent className="sm:max-w-[425px] bg-[#12201a] border-zinc-800 text-white">
                 <DialogHeader>
                     <DialogTitle>Êtes-vous absolument sûr ?</DialogTitle>
                     <DialogDescription>

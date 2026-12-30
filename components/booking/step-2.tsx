@@ -34,7 +34,7 @@ export function Step2({
               type="number"
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
-              className="h-11 pr-14 bg-[#0a0a12] border-zinc-800 text-white focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
+              className="h-11 pr-14 bg-[#08110d] border-zinc-800 text-white focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-zinc-600 pointer-events-none">
               Min
@@ -50,7 +50,7 @@ export function Step2({
                 type="number"
                 value={maxCapacity}
                 onChange={(e) => setMaxCapacity(e.target.value)}
-                className="h-11 pr-16 bg-[#0a0a12] border-zinc-800 text-white focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
+                className="h-11 pr-16 bg-[#08110d] border-zinc-800 text-white focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-zinc-600 pointer-events-none">
                 Places

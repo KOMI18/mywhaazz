@@ -61,7 +61,7 @@ export function ProductActions({ product, onChanged }: { product: Product; onCha
       </Button>
 
       <Dialog open={mode !== null} onOpenChange={(open) => !open && setMode(null)}>
-        <DialogContent className="sm:max-w-[425px] bg-[#181823] border-zinc-800 text-white">
+        <DialogContent className="sm:max-w-[425px] bg-[#12201a] border-zinc-800 text-white">
           <DialogHeader>
             <DialogTitle>{mode === "delete" ? "Supprimer ce produit ?" : "Modifier le produit"}</DialogTitle>
             <DialogDescription className="text-zinc-500">
@@ -90,11 +90,11 @@ export function ProductActions({ product, onChanged }: { product: Product; onCha
                     step={f.type === "number" ? 1 : undefined}
                     defaultValue={f.value}
                     required={f.name !== "category"}
-                    className="bg-[#0f0f17] border-zinc-800 text-white"
+                    className="bg-[#0a1511] border-zinc-800 text-white"
                   />
                 </div>
               ))}
-              <Button type="submit" disabled={loading} className="w-full bg-[#10b981] hover:bg-[#0da371] text-white">
+              <Button type="submit" disabled={loading} className="w-full bg-[#1a9465] hover:bg-[#17805a] text-white">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enregistrer"}
               </Button>
             </form>

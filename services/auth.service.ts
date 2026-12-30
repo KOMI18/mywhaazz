@@ -7,12 +7,12 @@ export const AuthServices = {
     return data; 
   },
 
-  register: async (registerData: RegisterDTO , confirmPassword: string): Promise<any> => {
+  register: async (registerData: RegisterDTO): Promise<any> => {
     const { data } = await api.post("/auth/register", {
       name: registerData.name,
       email: registerData.email,
       password: registerData.password,
-      confirmPassword: confirmPassword,
+      confirmPassword: registerData.password,
       modules: registerData.module
     });
     return data;

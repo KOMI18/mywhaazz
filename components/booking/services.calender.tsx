@@ -52,7 +52,7 @@ export function ServicesCalendarView({ services = [] }: ServicesCalendarProps) {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mt-4">
       
       {/* 🗓️ BLOC DE GAUCHE : Le Grand Calendrier Interactif (8 colonnes) */}
-      <Card className="lg:col-span-8 bg-[#181823] border-zinc-800 p-6 rounded-xl">
+      <Card className="lg:col-span-8 bg-[#12201a] border-zinc-800 p-6 rounded-xl">
         <div className="flex items-center justify-between mb-6">
           <div className="space-y-1">
             <h3 className="text-lg font-bold text-white uppercase tracking-wider flex items-center gap-2">
@@ -67,7 +67,7 @@ export function ServicesCalendarView({ services = [] }: ServicesCalendarProps) {
               variant="outline" 
               size="icon" 
               onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} 
-              className="border-zinc-800 text-zinc-400 bg-[#0f0f17] hover:bg-zinc-900"
+              className="border-zinc-800 text-zinc-400 bg-[#0a1511] hover:bg-zinc-900"
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -75,7 +75,7 @@ export function ServicesCalendarView({ services = [] }: ServicesCalendarProps) {
               variant="outline" 
               size="icon" 
               onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} 
-              className="border-zinc-800 text-zinc-400 bg-[#0f0f17] hover:bg-zinc-900"
+              className="border-zinc-800 text-zinc-400 bg-[#0a1511] hover:bg-zinc-900"
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -111,7 +111,7 @@ export function ServicesCalendarView({ services = [] }: ServicesCalendarProps) {
                 className={`min-h-[90px] p-2 text-sm rounded-xl font-semibold transition-all flex flex-col justify-between items-start border text-left group relative
                   ${isSelected 
                     ? 'bg-emerald-600 border-emerald-600 text-white shadow-lg shadow-emerald-600/10' 
-                    : 'bg-[#0f0f17] border-zinc-800/80 text-zinc-300 hover:bg-zinc-900/80 hover:border-zinc-700'
+                    : 'bg-[#0a1511] border-zinc-800/80 text-zinc-300 hover:bg-zinc-900/80 hover:border-zinc-700'
                   }
                   ${isToday(day) && !isSelected ? 'border-emerald-500 text-emerald-500 bg-emerald-500/5' : ''}
                 `}
@@ -127,7 +127,7 @@ export function ServicesCalendarView({ services = [] }: ServicesCalendarProps) {
                       className={`text-[10px] px-1.5 py-0.5 rounded truncate w-full border font-medium
                         ${isSelected 
                           ? 'bg-white/20 border-white/10 text-white' 
-                          : 'bg-[#181823] border-zinc-700/50 text-emerald-400'
+                          : 'bg-[#12201a] border-zinc-700/50 text-emerald-400'
                         }`}
                     >
                       {session.startTime} {session.serviceTitle}
@@ -147,7 +147,7 @@ export function ServicesCalendarView({ services = [] }: ServicesCalendarProps) {
 
       {/* 📑 BLOC DE DROITE : Panneau Latéral d'Inspection (4 colonnes) */}
       <div className="lg:col-span-4 space-y-4 w-full">
-        <Card className="bg-[#181823] border-zinc-800 p-6 rounded-xl min-h-[480px] flex flex-col justify-between">
+        <Card className="bg-[#12201a] border-zinc-800 p-6 rounded-xl min-h-[480px] flex flex-col justify-between">
           <div>
             <div className="border-b border-zinc-800 pb-3 mb-4">
               <span className="text-[10px] font-bold tracking-widest text-emerald-500 uppercase">Planning du jour</span>
@@ -159,14 +159,14 @@ export function ServicesCalendarView({ services = [] }: ServicesCalendarProps) {
             {/* Liste scrollable des cours/RDV du jour sélectionné */}
             <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
               {selectedDaySessions.length === 0 ? (
-                <div className="text-center py-12 bg-[#0f0f17]/50 border border-dashed border-zinc-800 rounded-xl px-4">
+                <div className="text-center py-12 bg-[#0a1511]/50 border border-dashed border-zinc-800 rounded-xl px-4">
                   <p className="text-xs text-zinc-500 italic">Aucune prestation ou session planifiée pour cette journée.</p>
                 </div>
               ) : (
                 selectedDaySessions.map((session, index) => (
                   <div 
                     key={index} 
-                    className="p-3.5 bg-[#0f0f17] rounded-xl border border-zinc-800/80 hover:border-zinc-700 transition-all space-y-2 group"
+                    className="p-3.5 bg-[#0a1511] rounded-xl border border-zinc-800/80 hover:border-zinc-700 transition-all space-y-2 group"
                   >
                     <div className="flex justify-between items-start gap-2">
                       <div>
@@ -178,7 +178,7 @@ export function ServicesCalendarView({ services = [] }: ServicesCalendarProps) {
                           {session.startTime} <ArrowRight className="h-3 w-3 text-zinc-600" /> {session.endTime}
                         </div>
                       </div>
-                      <div className="text-right text-xs font-semibold text-zinc-400 bg-[#181823] px-2 py-1 rounded-md border border-zinc-800">
+                      <div className="text-right text-xs font-semibold text-zinc-400 bg-[#12201a] px-2 py-1 rounded-md border border-zinc-800">
                         {session.servicePrice.toLocaleString('fr-FR')} F
                       </div>
                     </div>
@@ -205,7 +205,7 @@ export function ServicesCalendarView({ services = [] }: ServicesCalendarProps) {
                 <select 
                   value={selectedResourceId} 
                   onChange={(e) => setSelectedResourceId(e.target.value)}
-                  className="w-full h-9 rounded-lg bg-[#0f0f17] border border-zinc-800 text-xs text-zinc-300 px-2 focus:outline-none focus:border-emerald-500"
+                  className="w-full h-9 rounded-lg bg-[#0a1511] border border-zinc-800 text-xs text-zinc-300 px-2 focus:outline-none focus:border-emerald-500"
                 >
                   {services.map(s => (
                     <option key={s.id} value={s.id}>{s.title}</option>

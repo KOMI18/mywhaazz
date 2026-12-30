@@ -14,6 +14,9 @@ export interface Agent {
 
 export interface CreateAgentDTO {
   name: string;
+  businessName: string;
+  domain: string;
+  businessGoal: string;
   systemPrompt?: string;
   paymentInfo?: string;
 }

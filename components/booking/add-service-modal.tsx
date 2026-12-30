@@ -123,7 +123,7 @@ export function AddServiceModal({ onServiceCreated }: AddServiceModalProps) {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="bg-[#13131e]  !max-w-4xl border-zinc-800 text-white  p-0 rounded-2xl overflow-hidden gap-0">
+      <DialogContent className="bg-[#0e1a15]  !max-w-4xl border-zinc-800 text-white  p-0 rounded-2xl overflow-hidden gap-0">
         {/* Header */}
         <DialogHeader className="px-7 pt-6 pb-5 border-b border-zinc-800 flex-row items-center justify-between space-y-0">
           <div className="flex items-center gap-3.5">
@@ -134,13 +134,13 @@ export function AddServiceModal({ onServiceCreated }: AddServiceModalProps) {
               Nouveau service de réservation
             </DialogTitle>
           </div>
-          <span className="text-[11px] font-semibold text-zinc-600 bg-[#0a0a12] border border-zinc-800 px-3 py-1 rounded-full tracking-widest uppercase">
+          <span className="text-[11px] font-semibold text-zinc-600 bg-[#08110d] border border-zinc-800 px-3 py-1 rounded-full tracking-widest uppercase">
             Étape {step} sur 3
           </span>
         </DialogHeader>
 
         {/* Progress bar */}
-        <div className="h-[2px] bg-[#0a0a12]">
+        <div className="h-[2px] bg-[#08110d]">
           <div
             className="h-full bg-emerald-500 transition-all duration-500 ease-[cubic-bezier(.4,0,.2,1)]"
             style={{ width: `${(step / 3) * 100}%` }}

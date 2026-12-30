@@ -6,11 +6,23 @@
 
 @theme inline {
   /* Ton Vert Whaazz */
-  --color-primary: #10b981;
+  --color-primary: #17805a;
   --color-primary-foreground: #ffffff;
 
-  /* Noir Premium */
-  --color-sidebar: #0f0f17;
+  /* Site public, connexion et accueil */
+  --color-paper: #f4f7f2;
+  --color-ink: #0c1f18;
+  --color-soft: #4a5d54;
+  --color-line: #d5ded6;
+  --color-forest: #0b3b2d;
+  --color-forest-deep: #072a20;
+  --color-leaf: #0f7a57;
+  --color-mint: #d9efe2;
+  --color-mango: #f5b52e;
+  --font-display: var(--font-schibsted), ui-sans-serif, system-ui;
+
+  /* Espace de gestion */
+  --color-sidebar: #0a1511;
   --color-sidebar-foreground: #f4f4f5;
 
   --font-sans: var(--font-sans);
@@ -143,4 +155,17 @@ body {
   html {
     @apply font-sans;
   }
+}
+
+/* Démo de la page d'accueil : les messages puis les lignes du bon arrivent l'un après l'autre */
+@keyframes demo-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.demo-in {
+  animation: demo-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 260ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-in { animation: none; }
 }

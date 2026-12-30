@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { 
-  Zap,
   ChevronLeft,
   ChevronRight
 } from "lucide-react";
 import { useUserAuthStore } from "@/store/userAuthStore";
+import { LogoMark } from "@/components/site/logo";
 import { visibleMenuItems } from "./menu-items";
 
 interface SidebarProps {
@@ -32,6 +32,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       {/* Bouton pour réduire/ouvrir */}
       <button
         onClick={onToggle}
+        aria-label={isCollapsed ? "Ouvrir le menu" : "Réduire le menu"}
         className="absolute -right-3 top-7 z-40 flex h-6 w-6 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-400 hover:text-white transition-transform"
       >
         {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -40,10 +41,8 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       {/* Logo */}
       <div className={cn("flex h-20 items-center px-6", isCollapsed && "justify-center px-0")}>
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary shrink-0">
-            <Zap className="h-5 w-5 text-white" fill="currentColor" />
-          </div>
-          {!isCollapsed && <span className="text-xl font-bold tracking-tight">Whaazz</span>}
+          <LogoMark inverted />
+          {!isCollapsed && <span className="font-display text-xl font-bold tracking-tight">Whaazz</span>}
         </div>
       </div>
 
@@ -59,7 +58,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               className={cn(
                 "group flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
                 isActive 
-                  ? "bg-primary/10 text-primary" 
+                  ? "bg-primary/10 text-emerald-400" 
                   : "text-zinc-400 hover:bg-zinc-900 hover:text-white",
                 isCollapsed && "justify-center px-0"
               )}
@@ -67,30 +66,13 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               <item.icon className={cn(
                 "h-5 w-5 transition-colors shrink-0",
                 isCollapsed ? "" : "mr-3",
-                isActive ? "text-primary" : "group-hover:text-white"
+                isActive ? "text-emerald-400" : "group-hover:text-white"
               )} />
               {!isCollapsed && <span className="truncate">{item.name}</span>}
             </Link>
           );
         })}
       </nav>
-
-      {/* Footer Sidebar */}
-      <div className="border-t border-zinc-800 p-4">
-        {isCollapsed ? (
-          <div className="flex justify-center text-primary font-bold text-xs">PRO</div>
-        ) : (
-          <div className="rounded-xl bg-zinc-900 p-3">
-            <p className="text-xs font-medium text-zinc-500">Plan Pro</p>
-            <div className="mt-1 flex items-center justify-between">
-              <span className="text-sm font-semibold text-white">Illimité</span>
-              <div className="h-2 w-12 rounded-full bg-primary/20">
-                 <div className="h-full w-full rounded-full bg-primary" />
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
     </aside>
   );
 }

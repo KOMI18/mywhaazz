@@ -87,7 +87,7 @@ export function QuickAddSlotModal({ resourceId, bookingType, selectedDate }: Qui
         </Button>
       </DialogTrigger>
       
-      <DialogContent className="bg-[#181823] border-zinc-800 text-white max-w-md p-6 rounded-xl">
+      <DialogContent className="bg-[#12201a] border-zinc-800 text-white max-w-md p-6 rounded-xl">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold flex items-center gap-2 border-b border-zinc-800 pb-3">
             <CalendarDays className="h-5 w-5 text-emerald-500" />
@@ -97,14 +97,14 @@ export function QuickAddSlotModal({ resourceId, bookingType, selectedDate }: Qui
 
         {/* SECTION A : Saisie d'un créneau */}
         <div className="space-y-4 pt-2">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end bg-[#0f0f17] p-3 rounded-xl border border-zinc-800">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end bg-[#0a1511] p-3 rounded-xl border border-zinc-800">
             <div className="space-y-1.5">
               <label className="text-[11px] text-zinc-400 font-medium">Début</label>
               <Input 
                 type="time" 
                 value={startTime} 
                 onChange={e => setStartTime(e.target.value)} 
-                className="h-10 bg-[#181823] border-zinc-800 text-white focus-visible:ring-emerald-500/30" 
+                className="h-10 bg-[#12201a] border-zinc-800 text-white focus-visible:ring-emerald-500/30" 
               />
             </div>
             
@@ -115,7 +115,7 @@ export function QuickAddSlotModal({ resourceId, bookingType, selectedDate }: Qui
                 value={maxCapacity} 
                 onChange={e => setMaxCapacity(e.target.value)} 
                 disabled={bookingType === "TIME_SLOT"} 
-                className="h-10 bg-[#181823] border-zinc-800 text-white focus-visible:ring-emerald-500/30" 
+                className="h-10 bg-[#12201a] border-zinc-800 text-white focus-visible:ring-emerald-500/30" 
               />
             </div>
 
@@ -135,7 +135,7 @@ export function QuickAddSlotModal({ resourceId, bookingType, selectedDate }: Qui
             </label>
             
             {tempSlots.length === 0 ? (
-              <div className="text-center py-6 bg-[#0f0f17]/40 border border-dashed border-zinc-800 rounded-xl text-xs text-zinc-500 italic">
+              <div className="text-center py-6 bg-[#0a1511]/40 border border-dashed border-zinc-800 rounded-xl text-xs text-zinc-500 italic">
                 Aucun créneau sélectionné pour le moment.
               </div>
             ) : (
@@ -143,7 +143,7 @@ export function QuickAddSlotModal({ resourceId, bookingType, selectedDate }: Qui
                 {tempSlots.map((slot, index) => (
                   <div 
                     key={index} 
-                    className="flex justify-between items-center p-2 bg-[#0f0f17] border border-zinc-800/60 rounded-lg text-sm group"
+                    className="flex justify-between items-center p-2 bg-[#0a1511] border border-zinc-800/60 rounded-lg text-sm group"
                   >
                     <div className="flex items-center gap-3">
                       <Clock className="h-3.5 w-3.5 text-emerald-500" />

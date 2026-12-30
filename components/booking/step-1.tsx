@@ -107,7 +107,7 @@ export const Step1 = ({ agents = []  , loading = false}: Step1Props) => {
             <FormControl>
               <Input
                 placeholder="Matwork Pilates Premium"
-                className="h-11 bg-[#0a0a12] border-zinc-800 text-white placeholder:text-zinc-600 focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
+                className="h-11 bg-[#08110d] border-zinc-800 text-white placeholder:text-zinc-600 focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
                 {...field}
               />
             </FormControl>
@@ -126,7 +126,7 @@ export const Step1 = ({ agents = []  , loading = false}: Step1Props) => {
             <FormControl>
               <Textarea
                 placeholder="Décrivez le déroulement, les prérequis... (utile pour l'assistant IA)"
-                className="bg-[#0a0a12] border-zinc-800 text-white placeholder:text-zinc-600 min-h-[100px] resize-none focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
+                className="bg-[#08110d] border-zinc-800 text-white placeholder:text-zinc-600 min-h-[100px] resize-none focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
                 {...field}
               />
             </FormControl>
@@ -148,7 +148,7 @@ export const Step1 = ({ agents = []  , loading = false}: Step1Props) => {
                   <Input
                     type="number"
                     placeholder="10 000"
-                    className="h-11 pr-16 bg-[#0a0a12] border-zinc-800 text-white placeholder:text-zinc-600 focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
+                    className="h-11 pr-16 bg-[#08110d] border-zinc-800 text-white placeholder:text-zinc-600 focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
                     {...field}
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-zinc-600 pointer-events-none">
@@ -170,11 +170,11 @@ export const Step1 = ({ agents = []  , loading = false}: Step1Props) => {
               <FieldLabel>Type de gestion du flux</FieldLabel>
               <Select value={field.value} onValueChange={field.onChange}>
                 <FormControl>
-                  <SelectTrigger className="h-11 bg-[#0a0a12] border-zinc-800 text-white focus:ring-emerald-500/30">
+                  <SelectTrigger className="h-11 bg-[#08110d] border-zinc-800 text-white focus:ring-emerald-500/30">
                     <SelectValue />
                   </SelectTrigger>
                 </FormControl>
-                <SelectContent className="bg-[#13131e] border-zinc-800 text-white">
+                <SelectContent className="bg-[#0e1a15] border-zinc-800 text-white">
                   {BOOKING_OPTIONS.map((o) => (
                     <SelectItem
                       key={o.value}
@@ -204,11 +204,11 @@ export const Step1 = ({ agents = []  , loading = false}: Step1Props) => {
                 <FieldLabel>Agent assigné</FieldLabel>
                 <Select value={field.value} onValueChange={field.onChange}>
                   <FormControl>
-                    <SelectTrigger className="h-11 bg-[#0a0a12] border-zinc-800 text-white focus:ring-emerald-500/30">
+                    <SelectTrigger className="h-11 bg-[#08110d] border-zinc-800 text-white focus:ring-emerald-500/30">
                       <SelectValue placeholder="Sélectionner un agent" />
                     </SelectTrigger>
                   </FormControl>
-                  <SelectContent className="bg-[#13131e] border-zinc-800 text-white">
+                  <SelectContent className="bg-[#0e1a15] border-zinc-800 text-white">
                     {loading && <SelectItem value="chargement">Selctionner un agent</SelectItem>}
                     {!loading && agentList.length === 0 && (
                       <Button>Ajouter un agent</Button>

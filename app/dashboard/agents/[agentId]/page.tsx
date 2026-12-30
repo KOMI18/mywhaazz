@@ -132,7 +132,7 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
             <span>Agents</span>
             <span>/</span>
-            <span className="text-primary font-medium">{agent.name}</span>
+            <span className="text-emerald-400 font-medium">{agent.name}</span>
           </div>
           <h1 className="text-3xl text-white font-bold tracking-tight">Configuration</h1>
         </div>
@@ -147,10 +147,10 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Colonne Gauche */}
         <div className="lg:col-span-2 space-y-6">
-          <Card className="bg-[#181823] border-zinc-800">
+          <Card className="bg-[#12201a] border-zinc-800">
             <CardHeader>
               <CardTitle className="text-white flex items-center gap-2">
-                <Zap className="text-primary h-5 w-5" /> Instructions de l'IA
+                <Zap className="text-emerald-400 h-5 w-5" /> Instructions de l'IA
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -158,11 +158,11 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
                 value={systemPrompt}
                 onChange={(e) => setSystemPrompt(e.target.value)}
                 placeholder="Décrivez le comportement de l'agent..."
-                className="min-h-[350px] bg-[#0f0f17] border-zinc-800 text-zinc-300 resize-none focus:border-primary/50"
+                className="min-h-[350px] bg-[#0a1511] border-zinc-800 text-zinc-300 resize-none focus:border-primary/50"
               />
             </CardContent>
           </Card>
-          <Card className="bg-[#181823] border-zinc-800">
+          <Card className="bg-[#12201a] border-zinc-800">
             <CardHeader>
               <CardTitle className="text-white">Paiement</CardTitle>
               <CardDescription>
@@ -177,7 +177,7 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
                 maxLength={200}
                 onChange={(e) => setPaymentInfo(e.target.value)}
                 placeholder="Ex: Orange Money 6XX XX XX XX (Nom du compte)"
-                className="bg-[#0f0f17] border-zinc-800 text-white focus:border-primary/50"
+                className="bg-[#0a1511] border-zinc-800 text-white focus:border-primary/50"
               />
             </CardContent>
           </Card>
@@ -185,7 +185,7 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
 
         {/* Colonne Droite : Le Scan */}
         <div className="space-y-6">
-          <Card className="bg-[#181823] border-zinc-800">
+          <Card className="bg-[#12201a] border-zinc-800">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm text-white font-medium flex items-center justify-between">
                 WhatsApp Status
@@ -212,7 +212,7 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
                 </div>
               ) : (
                 <div className="w-full space-y-4">
-                  <div className="aspect-square bg-white rounded-xl flex items-center justify-center overflow-hidden border-4 border-[#0f0f17]">
+                  <div className="aspect-square bg-white rounded-xl flex items-center justify-center overflow-hidden border-4 border-[#0a1511]">
                     {qrCode ? (
                       <img src={qrCode} alt="Scan me" className="w-full  h-full p-2" />
                     ) : (

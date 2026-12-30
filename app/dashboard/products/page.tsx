@@ -46,7 +46,7 @@ export default function ProductsPage() {
       {/* En-tête */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-primary">Catalogue Produits</h1>
+          <h1 className="text-2xl font-bold text-emerald-400">Catalogue Produits</h1>
           <p className="text-zinc-500 text-sm">Gérez les articles de votre catalogue de vente.</p>
         </div>
         {/* Rafraîchissement automatique après l'ajout d'un produit */}
@@ -55,11 +55,11 @@ export default function ProductsPage() {
 
       {/* Cartes de Statistiques Épurées */}
       <div className="grid gap-4 md:grid-cols-2">
-        <Card className="bg-[#181823] border-zinc-800">
+        <Card className="bg-[#12201a] border-zinc-800">
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
-              <div className="p-2 bg-[#10b981]/10 rounded-lg">
-                <Package className="h-5 w-5 text-[#10b981]" />
+              <div className="p-2 bg-[#1a9465]/10 rounded-lg">
+                <Package className="h-5 w-5 text-[#1a9465]" />
               </div>
               <div>
                 <p className="text-sm text-zinc-500">Total Produits</p>
@@ -71,7 +71,7 @@ export default function ProductsPage() {
           </CardContent>
         </Card>
         
-        <Card className="bg-[#181823] border-zinc-800">
+        <Card className="bg-[#12201a] border-zinc-800">
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
               <div className="p-2 bg-orange-500/10 rounded-lg">
@@ -96,7 +96,7 @@ export default function ProductsPage() {
             placeholder="Rechercher un produit par nom..." 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 bg-[#181823] border-zinc-800 text-zinc-300 focus-visible:ring-[#10b981]"
+            className="pl-10 bg-[#12201a] border-zinc-800 text-zinc-300 focus-visible:ring-[#1a9465]"
           />
         </div>
         <Button variant="outline" className="border-zinc-800 text-zinc-400">
@@ -105,9 +105,9 @@ export default function ProductsPage() {
       </div>
 
       {/* Table des Produits Restructurée */}
-      <Card className="bg-[#181823] border-zinc-800 overflow-hidden">
+      <Card className="bg-[#12201a] border-zinc-800 overflow-hidden">
         <Table>
-          <TableHeader className="bg-[#0f0f17]">
+          <TableHeader className="bg-[#0a1511]">
             <TableRow className="border-zinc-800 hover:bg-transparent">
               <TableHead className="text-zinc-400 w-16">Image</TableHead>
               <TableHead className="text-zinc-400">Nom du produit</TableHead>
@@ -122,7 +122,7 @@ export default function ProductsPage() {
               <TableRow>
                 <TableCell colSpan={6} className="text-center py-8 text-zinc-500">
                   <div className="flex items-center justify-center gap-2">
-                    <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                    <Loader2 className="h-5 w-5 animate-spin text-emerald-400" />
                     Chargement du catalogue...
                   </div>
                 </TableCell>
@@ -138,14 +138,11 @@ export default function ProductsPage() {
                 <TableRow key={product.id} className="border-zinc-800 hover:bg-zinc-900/50">
                   <TableCell className="py-2">
                     <div className="h-10 w-10 rounded-lg overflow-hidden border border-zinc-800 bg-zinc-900 flex items-center justify-center">
-                      <img 
-                        src={product.imageUrl} 
-                        alt={product.name} 
-                        className="h-full w-full object-cover"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = "/file.svg";
-                        }}
-                      />
+                      {product.imageUrl ? (
+                        <img src={product.imageUrl} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <Package className="size-5 text-zinc-500" aria-hidden="true" />
+                      )}
                     </div>
                   </TableCell>
                   <TableCell className="font-medium text-white">{product.name}</TableCell>
@@ -154,7 +151,7 @@ export default function ProductsPage() {
                     {product.price.toLocaleString('fr-FR')} FCFA
                   </TableCell>
                   <TableCell>
-                    <span className={product.stock > 0 ? "text-[#10b981] font-bold" : "text-red-400 font-bold"}>
+                    <span className={product.stock > 0 ? "text-[#1a9465] font-bold" : "text-red-400 font-bold"}>
                       {product.stock}
                     </span>
                   </TableCell>

@@ -60,19 +60,19 @@ export default function ClientBookingsPage() {
       </div>
 
       {/* Barre d'outils (Filtres & Recherche) */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-[#181823] p-4 rounded-xl border border-zinc-800">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-[#12201a] p-4 rounded-xl border border-zinc-800">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
           <Input
             placeholder="Rechercher un client, une prestation, un ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 h-11 bg-[#0f0f17] border-zinc-800 text-white focus-visible:ring-emerald-500/30"
+            className="pl-10 h-11 bg-[#0a1511] border-zinc-800 text-white focus-visible:ring-emerald-500/30"
           />
         </div>
 
         {/* Boutons de Filtres de Statut Rapides */}
-        <div className="flex items-center gap-1.5 bg-[#0f0f17] p-1 rounded-lg border border-zinc-800 self-start sm:self-auto">
+        <div className="flex items-center gap-1.5 bg-[#0a1511] p-1 rounded-lg border border-zinc-800 self-start sm:self-auto">
           {[
             { label: "Tous", value: "ALL" },
             { label: "Confirmés", value: "CONFIRMED" },
@@ -95,9 +95,9 @@ export default function ClientBookingsPage() {
       </div>
 
       {/* Tableau des Réservations */}
-      <Card className="bg-[#181823] border-zinc-800 overflow-hidden rounded-xl">
+      <Card className="bg-[#12201a] border-zinc-800 overflow-hidden rounded-xl">
         <Table>
-          <TableHeader className="bg-[#0f0f17]">
+          <TableHeader className="bg-[#0a1511]">
             <TableRow className="border-zinc-800 hover:bg-transparent">
               <TableHead className="text-zinc-400 w-[100px]">Réf</TableHead>
               <TableHead className="text-zinc-400">Client</TableHead>

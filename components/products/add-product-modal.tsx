@@ -71,11 +71,11 @@ export function AddProductModal({ onCreated }: { onCreated?: () => void }) {
   return (
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if(!v) { form.reset(); setImagePreview(null); } }}>
       <DialogTrigger asChild>
-        <Button className="bg-[#10b981] hover:bg-[#0da371] text-white">
+        <Button className="bg-[#1a9465] hover:bg-[#17805a] text-white">
           <Plus className="mr-2 h-4 w-4" /> Nouveau Produit
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto bg-[#181823] border-zinc-800 text-white">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto bg-[#12201a] border-zinc-800 text-white">
         <DialogHeader>
           <DialogTitle>Ajouter au catalogue</DialogTitle>
           <DialogDescription className="text-zinc-500">
@@ -93,7 +93,7 @@ export function AddProductModal({ onCreated }: { onCreated?: () => void }) {
                 <FormItem>
                   <FormLabel>Nom du produit</FormLabel>
                   <FormControl>
-                    <Input className="bg-[#0f0f17] border-zinc-800 text-white" placeholder="Air Jordan 4" {...field} />
+                    <Input className="bg-[#0a1511] border-zinc-800 text-white" placeholder="Air Jordan 4" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -108,7 +108,7 @@ export function AddProductModal({ onCreated }: { onCreated?: () => void }) {
                   <FormItem>
                     <FormLabel>Prix (FCFA)</FormLabel>
                     <FormControl>
-                      <Input type="number" className="bg-[#0f0f17] border-zinc-800 text-white" {...field} />
+                      <Input type="number" className="bg-[#0a1511] border-zinc-800 text-white" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -121,7 +121,7 @@ export function AddProductModal({ onCreated }: { onCreated?: () => void }) {
                   <FormItem>
                     <FormLabel>Stock initial</FormLabel>
                     <FormControl>
-                      <Input type="number" className="bg-[#0f0f17] border-zinc-800 text-white" {...field} />
+                      <Input type="number" className="bg-[#0a1511] border-zinc-800 text-white" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -138,7 +138,7 @@ export function AddProductModal({ onCreated }: { onCreated?: () => void }) {
                   <FormControl>
                     <div className="space-y-2">
                       {!imagePreview ? (
-                        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-zinc-800 rounded-xl cursor-pointer bg-[#0f0f17] hover:bg-zinc-900/50 transition-colors">
+                        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-zinc-800 rounded-xl cursor-pointer bg-[#0a1511] hover:bg-zinc-900/50 transition-colors">
                           <div className="flex flex-col items-center justify-center pt-5 pb-6">
                             <Upload className="h-8 w-8 text-zinc-500 mb-2" />
                             <p className="text-sm text-zinc-400">Cliquez pour téléverser une image</p>
@@ -158,7 +158,7 @@ export function AddProductModal({ onCreated }: { onCreated?: () => void }) {
                           />
                         </label>
                       ) : (
-                        <div className="relative h-40 w-full border border-zinc-800 rounded-xl overflow-hidden bg-[#0f0f17]">
+                        <div className="relative h-40 w-full border border-zinc-800 rounded-xl overflow-hidden bg-[#0a1511]">
                           <img 
                             src={imagePreview} 
                             alt="Preview" 
@@ -191,7 +191,7 @@ export function AddProductModal({ onCreated }: { onCreated?: () => void }) {
                   <FormLabel>Description visuelle (pour l'agent)</FormLabel>
                   <FormControl>
                     <Textarea 
-                      className="bg-[#0f0f17] border-zinc-800 min-h-[80px] text-white" 
+                      className="bg-[#0a1511] border-zinc-800 min-h-[80px] text-white" 
                       placeholder="Couleurs, matériaux, style..." 
                       {...field} 
                     />
@@ -202,7 +202,7 @@ export function AddProductModal({ onCreated }: { onCreated?: () => void }) {
             />
 
             <DialogFooter className="pt-2">
-              <Button type="submit" disabled={loading} className="w-full bg-[#10b981] hover:bg-[#0da371] text-white">
+              <Button type="submit" disabled={loading} className="w-full bg-[#1a9465] hover:bg-[#17805a] text-white">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Ajouter au catalogue"}
               </Button>
             </DialogFooter>

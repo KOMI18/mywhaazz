@@ -27,7 +27,7 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. Protection globale : Pas de token -> redirection login
-  if (pathname.startsWith('/dashboard') && !token) {
+  if ((pathname.startsWith('/dashboard') || pathname === '/bienvenue') && !token) {
     return NextResponse.redirect(new URL('/auth/login', request.url));
   }
 
@@ -55,5 +55,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/auth/login', '/auth/register'],
+  matcher: ['/dashboard/:path*', '/bienvenue', '/auth/login', '/auth/register'],
 };

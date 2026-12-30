@@ -17,12 +17,12 @@ export function AgentCard({ agent  }: AgentCardProps) {
   //   onclose(agent.id);
   // }
   return (
-    <Card className="overflow-hidden bg-[#181823] transition-all hover:shadow-md border-border/50">
+    <Card className="overflow-hidden bg-[#12201a] transition-all hover:shadow-md border-border/50">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-lg text-primary-foreground font-bold">{agent.name}</CardTitle>
         <Badge 
           variant={isConnected ? "default" : "destructive"}
-          className={isConnected ? "bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary border-none" : ""}
+          className={isConnected ? "bg-primary/10 text-emerald-400 hover:bg-primary/20 hover:text-emerald-400 border-none" : ""}
         >
           {isConnected ? <Wifi className="mr-1 h-3 w-3" /> : <WifiOff className="mr-1 h-3 w-3" />}
           {agent.status}
@@ -39,7 +39,7 @@ export function AgentCard({ agent  }: AgentCardProps) {
               <Settings className="mr-2 h-4 w-4" /> Configurer
             </Link>
           </Button>
-          <Button variant="outline" size="icon" className="text-primary border-primary/20 hover:bg-primary/10">
+          <Button variant="outline" size="icon" className="text-emerald-400 border-primary/20 hover:bg-primary/10">
              <Link href={`/dashboard/agents/${agent.id}`}>
                 <Wifi className="h-4 w-4" />
              </Link>

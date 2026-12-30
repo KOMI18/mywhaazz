@@ -83,9 +83,9 @@ export function AddAgentModal({ onSuccess }: AddAgentModalProps) {
           <Plus className="mr-2 h-4 w-4" /> Nouvel Agent
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] bg-[#181823] border-zinc-800 text-white">
+      <DialogContent className="sm:max-w-[425px] bg-[#12201a] border-zinc-800 text-white">
         <DialogHeader>
-          <DialogTitle className="text-primary text-xl">Créer un nouvel agent</DialogTitle>
+          <DialogTitle className="text-emerald-400 text-xl">Créer un nouvel agent</DialogTitle>
           <DialogDescription className="text-zinc-400">
             L'identifiant d'instance sera généré automatiquement par le système.
           </DialogDescription>
@@ -101,7 +101,7 @@ export function AddAgentModal({ onSuccess }: AddAgentModalProps) {
                   <FormLabel className="text-zinc-300">Nom de l'agent</FormLabel>
                   <FormControl>
                     <Input 
-                      className="bg-[#0f0f17] border-zinc-800 text-white focus:border-primary/50" 
+                      className="bg-[#0a1511] border-zinc-800 text-white focus:border-primary/50" 
                       placeholder="Ex: Vendeur Douala" 
                       {...field} 
                     />
@@ -117,7 +117,7 @@ export function AddAgentModal({ onSuccess }: AddAgentModalProps) {
                   <FormItem>
                     <FormLabel>Nom de l'entreprise</FormLabel>
                       <FormControl>
-                        <Input className="bg-[#0f0f17] border-zinc-800 text-white focus:border-primary/50"
+                        <Input className="bg-[#0a1511] border-zinc-800 text-white focus:border-primary/50"
                                 placeholder="Ex: Hôtel Splendid"
                           {...field} 
                           />
@@ -133,7 +133,7 @@ export function AddAgentModal({ onSuccess }: AddAgentModalProps) {
                     <FormLabel>Domaine d'activité</FormLabel>
                     <FormControl>
                         <Input 
-                          className="bg-[#0f0f17] border-zinc-800 text-white focus:border-primary/50" 
+                          className="bg-[#0a1511] border-zinc-800 text-white focus:border-primary/50" 
                           placeholder="Ex: Hôtellerie de luxe" 
                           {...field} 
                         />
@@ -148,7 +148,7 @@ export function AddAgentModal({ onSuccess }: AddAgentModalProps) {
                   <FormItem>
                     <FormLabel>Objectif de l'agent</FormLabel>
                     <FormControl>
-                     <Textarea className="bg-[#0f0f17] border-zinc-800 text-white focus:border-primary/50" placeholder="Ex: Aider les clients à réserver une chambre..." {...field} />
+                     <Textarea className="bg-[#0a1511] border-zinc-800 text-white focus:border-primary/50" placeholder="Ex: Aider les clients à réserver une chambre..." {...field} />
                     </FormControl>                    
                   </FormItem>
                 )}
@@ -161,7 +161,7 @@ export function AddAgentModal({ onSuccess }: AddAgentModalProps) {
                     <FormLabel>Numéro de paiement (facultatif)</FormLabel>
                     <FormControl>
                       <Input
-                        className="bg-[#0f0f17] border-zinc-800 text-white focus:border-primary/50"
+                        className="bg-[#0a1511] border-zinc-800 text-white focus:border-primary/50"
                         placeholder="Ex: Orange Money 6XX XX XX XX (Nom du compte)"
                         {...field}
                       />

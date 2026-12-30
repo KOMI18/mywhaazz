@@ -2,15 +2,15 @@ import { AuthServices } from "@/services/auth.service";
 import { RegisterDTO, LoginDTO } from "@/types/auth";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { toast } from "sonner";
 import { apiErrorMessage } from "@/lib/api";
 
 interface UserAuthState {
     user: RegisterDTO | null;
     loading: boolean;
     
-    login: (credentials: LoginDTO) => Promise<boolean>;
-    register: (userData: RegisterDTO, confirmPassword: string) => Promise<boolean>;
+    /** Renvoient null en cas de succès, sinon le message à afficher. */
+    login: (credentials: LoginDTO) => Promise<string | null>;
+    register: (userData: RegisterDTO) => Promise<string | null>;
     logout: () => Promise<void>;
 }
 
@@ -28,26 +28,22 @@ export const useUserAuthStore = create<UserAuthState>()(
                     const userPayload = response.user || response;
                     
                     set({ user: userPayload, loading: false });
-                    return true;
+                    return null;
                 } catch (e) {
-                    console.error(e);
-                    toast.error(apiErrorMessage(e, "Erreur lors de la connexion"));
                     set({ loading: false });
-                    return false;
+                    return apiErrorMessage(e, "Erreur lors de la connexion");
                 }
             },
 
-            register: async (userData: RegisterDTO, confirmPassword: string) => {
+            register: async (userData: RegisterDTO) => {
                 set({ loading: true });
                 try {
-                    const response = await AuthServices.register(userData, confirmPassword);
+                    const response = await AuthServices.register(userData);
                     set({ user: response.user, loading: false });
-                    return true;
+                    return null;
                 } catch (e) {
-                    console.error(e);
-                    toast.error(apiErrorMessage(e, "Erreur lors de l'inscription"));
                     set({ loading: false });
-                    return false;
+                    return apiErrorMessage(e, "Erreur lors de l'inscription");
                 }
             },
 

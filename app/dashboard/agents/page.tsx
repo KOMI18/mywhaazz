@@ -21,7 +21,7 @@ export default function AgentsPage() {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl text-primary font-bold tracking-tight">Mes Agents</h1>
+          <h1 className="text-3xl text-emerald-400 font-bold tracking-tight">Mes Agents</h1>
           <p className="text-muted-foreground">
             Gérez vos assistants WhatsApp et leurs configurations.
           </p>

@@ -82,7 +82,7 @@ export function Step3({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       {/* Calendar */}
-      <div className="lg:col-span-7 bg-[#0a0a12] rounded-xl border border-zinc-800 p-5">
+      <div className="lg:col-span-7 bg-[#08110d] rounded-xl border border-zinc-800 p-5">
         {/* Nav */}
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
@@ -98,7 +98,7 @@ export function Step3({
               variant="outline"
               size="icon"
               onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-              className="w-8 h-8 bg-[#181826] border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800"
+              className="w-8 h-8 bg-[#12201a] border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800"
             >
               <ChevronLeft className="w-4 h-4" />
             </Button>
@@ -106,7 +106,7 @@ export function Step3({
               variant="outline"
               size="icon"
               onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-              className="w-8 h-8 bg-[#181826] border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800"
+              className="w-8 h-8 bg-[#12201a] border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800"
             >
               <ChevronRight className="w-4 h-4" />
             </Button>
@@ -172,7 +172,7 @@ export function Step3({
       </div>
 
       {/* Slot panel */}
-      <div className="lg:col-span-4 bg-[#0a0a12] w-[300px] rounded-xl border border-zinc-800 p-5 flex flex-col gap-4">
+      <div className="lg:col-span-4 bg-[#08110d] w-[300px] rounded-xl border border-zinc-800 p-5 flex flex-col gap-4">
         {/* Panel header */}
         <div className="flex items-center gap-2 pb-3 border-b border-zinc-800">
           <Clock className="w-3.5 h-3.5 text-emerald-500" />
@@ -184,7 +184,7 @@ export function Step3({
         </div>
 
         {/* Add slot form */}
-        <div className="bg-[#181826] rounded-xl border border-zinc-800 p-4 space-y-3">
+        <div className="bg-[#12201a] rounded-xl border border-zinc-800 p-4 space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <FieldLabel>Heure début</FieldLabel>
@@ -192,7 +192,7 @@ export function Step3({
                 type="time"
                 value={tempStartTime}
                 onChange={(e) => setTempStartTime(e.target.value)}
-                className="h-9 bg-[#0a0a12] border-zinc-800 text-sm text-white focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
+                className="h-9 bg-[#08110d] border-zinc-800 text-sm text-white focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
               />
             </div>
             <div className="space-y-1">
@@ -201,7 +201,7 @@ export function Step3({
                 type="number"
                 value={tempCapacity}
                 onChange={(e) => setTempCapacity(e.target.value)}
-                className="h-9 bg-[#0a0a12] border-zinc-800 text-sm text-white focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
+                className="h-9 bg-[#08110d] border-zinc-800 text-sm text-white focus-visible:ring-emerald-500/30 focus-visible:border-emerald-500/50"
               />
             </div>
           </div>
@@ -231,12 +231,12 @@ export function Step3({
                 return (
                   <div
                     key={idx}
-                    className="flex items-center justify-between bg-[#181826] px-4 py-2.5 rounded-xl border border-zinc-800 text-sm animate-in fade-in-50 duration-200"
+                    className="flex items-center justify-between bg-[#12201a] px-4 py-2.5 rounded-xl border border-zinc-800 text-sm animate-in fade-in-50 duration-200"
                   >
                     <span className="font-bold text-white text-sm">
                       {slot.startTime} — {slot.endTime}
                     </span>
-                    <span className="flex items-center gap-1.5 text-zinc-500 text-[11px] bg-[#0a0a12] px-2.5 py-1 rounded-full border border-zinc-800">
+                    <span className="flex items-center gap-1.5 text-zinc-500 text-[11px] bg-[#08110d] px-2.5 py-1 rounded-full border border-zinc-800">
                       <Users className="w-3 h-3" />
                       {slot.maxCapacity} places
                     </span>

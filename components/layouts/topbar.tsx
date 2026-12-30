@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronDown, LogOut, Menu, Zap } from "lucide-react";
+import { ChevronDown, LogOut, Menu } from "lucide-react";
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -11,13 +11,15 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { usePathname } from 'next/navigation';
 import Link from "next/link"; // Ajout de Link
 import { cn } from "@/lib/utils"; // Ajout de cn
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useUserAuthStore } from "@/store/userAuthStore";
+import { LogoMark } from "@/components/site/logo";
 import { visibleMenuItems } from "./menu-items";
 
 export function Topbar() {
   const pathname = usePathname();
   const { user, logout: clearSession } = useUserAuthStore();
+  const initials = (user?.name ?? "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
   const logout = async () => {
     await clearSession();
     window.location.href = '/auth/login';
@@ -31,7 +33,7 @@ export function Topbar() {
         <div className="md:hidden">
           <Sheet>
             <SheetTrigger asChild>
-              <button className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-900 hover:text-white transition-colors">
+              <button aria-label="Ouvrir le menu" className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-900 hover:text-white transition-colors">
                 <Menu className="h-6 w-6" />
               </button>
             </SheetTrigger>
@@ -41,10 +43,8 @@ export function Topbar() {
               {/* Logo identique à la Sidebar */}
               <div className="flex h-20 items-center px-6">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-                    <Zap className="h-5 w-5 text-white" fill="currentColor" />
-                  </div>
-                  <span className="text-xl font-bold tracking-tight">Whaazz</span>
+                  <LogoMark inverted />
+                  <span className="font-display text-xl font-bold tracking-tight">Whaazz</span>
                 </div>
               </div>
 
@@ -59,13 +59,13 @@ export function Topbar() {
                       className={cn(
                         "group flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
                         isActive 
-                          ? "bg-primary/10 text-primary" 
+                          ? "bg-primary/10 text-emerald-400" 
                           : "text-zinc-400 hover:bg-zinc-900 hover:text-white"
                       )}
                     >
                       <item.icon className={cn(
                         "mr-3 h-5 w-5 transition-colors",
-                        isActive ? "text-primary" : "group-hover:text-white"
+                        isActive ? "text-emerald-400" : "group-hover:text-white"
                       )} />
                       {item.name}
                     </Link>
@@ -82,25 +82,15 @@ export function Topbar() {
 
       {/* Actions à droite */}
       <div className="flex items-center gap-4">
-        {/* Notifications */}
-        <button className="relative rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
-          <Bell className="h-5 w-5" />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary" />
-        </button>
-
-        <div className="h-6 w-[1px] bg-border mx-2" />
-
         {/* Profil Utilisateur */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="flex items-center gap-3 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-muted">
               <Avatar className="h-8 w-8 border border-primary/20">
-                <AvatarImage src="https://github.com/shadcn.png" />
-                <AvatarFallback className="bg-primary/10 text-primary">PK</AvatarFallback>
+                <AvatarFallback className="bg-primary/10 text-emerald-400">{initials}</AvatarFallback>
               </Avatar>
               <div className="flex flex-col items-start hidden lg:flex">
-                <span className="text-sm text-primary font-semibold leading-none">{user?.name}</span>
-                <span className="text-[11px] text-muted-foreground">Admin</span>
+                <span className="text-sm text-white font-semibold leading-none">{user?.name}</span>
               </div>
               <ChevronDown className="h-4 w-4 text-muted-foreground" />
             </button>
