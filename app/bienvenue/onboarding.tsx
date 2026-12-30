@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Loader2 } from "lucide-react";
 import * as z from "zod";
 import { authTitle, Field, FormError, Steps, Submit } from "@/components/auth/fields";
+import { Pairing } from "@/components/auth/pairing";
 import { apiErrorMessage } from "@/lib/api";
 import { AgentService } from "@/services/agent.service";
 import { useUserAuthStore } from "@/store/userAuthStore";
@@ -66,6 +67,7 @@ function AgentForm({ onCreated }: { onCreated: (a: Agent) => void }) {
 
 function Connect({ agent }: { agent: Agent }) {
   const [qr, setQr] = useState<string | null>(null);
+  const [byCode, setByCode] = useState(false);
   const [error, setError] = useState(false);
   const [connected, setConnected] = useState(agent.status === "CONNECTED");
 
@@ -80,16 +82,21 @@ function Connect({ agent }: { agent: Agent }) {
   }, [agent.id]);
 
   useEffect(() => {
-    if (connected) return;
+    if (connected || byCode) return;
     const first = setTimeout(loadQr, 0);
-    // WhatsApp fait expirer le code : on le renouvelle, et on guette la connexion
+    // WhatsApp fait expirer le code : on le renouvelle
     const renew = setInterval(loadQr, 30_000);
+    return () => { clearTimeout(first); clearInterval(renew); };
+  }, [byCode, connected, loadQr]);
+
+  useEffect(() => {
+    if (connected) return;
     const watch = setInterval(async () => {
       const fresh = await AgentService.getOne(agent.id).catch(() => null);
       if (fresh?.status === "CONNECTED") setConnected(true);
     }, 4_000);
-    return () => { clearTimeout(first); clearInterval(renew); clearInterval(watch); };
-  }, [agent.id, connected, loadQr]);
+    return () => clearInterval(watch);
+  }, [agent.id, connected]);
 
   if (connected) {
     return (
@@ -106,6 +113,10 @@ function Connect({ agent }: { agent: Agent }) {
     <>
       <Steps current={4} />
       <h1 className={authTitle}>Reliez votre WhatsApp</h1>
+      {byCode ? (
+        <div className="mt-6"><Pairing agentId={agent.id} /></div>
+      ) : (
+        <>
       <ol className="mt-6 list-decimal space-y-2 pl-5 text-soft marker:font-semibold marker:text-ink">
         <li>Ouvrez WhatsApp sur le téléphone qui reçoit vos clients.</li>
         <li>Allez dans Paramètres, puis Appareils connectés.</li>
@@ -121,11 +132,13 @@ function Connect({ agent }: { agent: Agent }) {
           <span role="status"><Loader2 className="size-8 animate-spin text-leaf" /><span className="sr-only">Chargement du code</span></span>
         )}
       </div>
+        </>
+      )}
       <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-        {error && <button type="button" onClick={loadQr} className="py-2 font-semibold text-leaf underline underline-offset-4">Réessayer</button>}
+        {error && !byCode && <button type="button" onClick={loadQr} className="py-2 font-semibold text-leaf underline underline-offset-4">Réessayer</button>}
+        <button type="button" onClick={() => setByCode(!byCode)} className="rounded py-2 font-semibold text-leaf underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-leaf">{byCode ? "Utiliser le QR code" : "Je suis sur ce téléphone : utiliser un code"}</button>
         <Link href="/dashboard" className="py-2 font-semibold text-soft underline underline-offset-4 hover:text-ink">Le faire plus tard</Link>
       </div>
-      <p className="mt-4 rounded-xl bg-mango/25 px-4 py-3 text-[15px] lg:hidden">Le code doit être scanné depuis un autre écran. Si vous êtes sur ce même téléphone, ouvrez Whaazz sur un ordinateur ou un second téléphone.</p>
     </>
   );
 }

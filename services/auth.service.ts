@@ -18,6 +18,19 @@ export const AuthServices = {
     return data;
   },
 
+  passwordResetEnabled: async (): Promise<boolean> => {
+    const { data } = await api.get<{ passwordReset: boolean }>("/auth/options");
+    return data.passwordReset;
+  },
+
+  forgotPassword: async (email: string): Promise<void> => {
+    await api.post("/auth/forgot-password", { email });
+  },
+
+  resetPassword: async (token: string, password: string): Promise<void> => {
+    await api.post("/auth/reset-password", { token, password });
+  },
+
   logout: async () => {
     await api.post("/auth/logout");
   }

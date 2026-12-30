@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { authTitle, Field, FormError, Submit } from "@/components/auth/fields";
 import { AgentService } from "@/services/agent.service";
+import { AuthServices } from "@/services/auth.service";
 import { useUserAuthStore } from "@/store/userAuthStore";
 
 const schema = z.object({
@@ -20,6 +21,10 @@ export function LoginForm() {
   const login = useUserAuthStore((s) => s.login);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [canReset, setCanReset] = useState(false);
+  useEffect(() => {
+    AuthServices.passwordResetEnabled().then(setCanReset).catch(() => {});
+  }, []);
   const { register, handleSubmit, formState } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) });
 
   const onSubmit = handleSubmit(async (values) => {
@@ -41,6 +46,7 @@ export function LoginForm() {
         <Field label="Mot de passe" type="password" autoComplete="current-password" error={formState.errors.password?.message} {...register("password")} />
         <FormError>{error}</FormError>
         <Submit type="submit" loading={busy}>Se connecter</Submit>
+        {canReset && <Link href="/auth/mot-de-passe-oublie" className="block w-fit rounded py-1 font-semibold text-soft underline underline-offset-4 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-leaf">Mot de passe oublié ?</Link>}
       </form>
     </>
   );

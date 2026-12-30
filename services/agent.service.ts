@@ -31,7 +31,12 @@ export const AgentService = {
     return data;
   },
 
- 
+  /** Demande un code à saisir dans WhatsApp, à la place du QR code. */
+  pair: async (agentId: string, number: string): Promise<{ pairingCode: string | null }> => {
+    const { data } = await api.post(`/agents/${agentId}/pair`, { number });
+    return data;
+  },
+
   delete: async (agentId: string): Promise<void> => {
     await api.delete(`/agents/delete/${agentId}`);
   },

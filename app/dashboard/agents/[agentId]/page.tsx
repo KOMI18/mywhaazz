@@ -1,5 +1,6 @@
 "use client";
 
+import { Pairing } from "@/components/auth/pairing";
 import { useState , useCallback, useEffect , use} from "react";
 import { 
   MessageSquare, 
@@ -230,6 +231,11 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
                     {loadingQr ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <QrCode className="h-4 w-4 mr-2" />}
                     {qrCode ? "Actualiser le code" : "Générer le QR Code"}
                   </Button>
+                  <details className="rounded-xl bg-paper p-4 text-ink">
+                    <summary className="cursor-pointer font-semibold">Sans QR code : utiliser un code</summary>
+                    <div className="pt-4">{/* La connexion change de nom : on recharge l'agent pour suivre son statut en direct */}
+                      <Pairing agentId={agentId} onCode={() => AgentService.getOne(agentId).then(setAgent).catch(() => {})} /></div>
+                  </details>
                 </div>
               )}
             </CardContent>

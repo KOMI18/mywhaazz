@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, Filter, Package, DollarSign, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Search, Package, DollarSign, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -10,6 +9,7 @@ import { AddProductModal } from "@/components/products/add-product-modal";
 import { ProductActions } from "@/components/products/product-actions";
 import { Product } from "@/types/product";
 import { toast } from "sonner";
+import { LOW_STOCK } from "@/lib/dashboard";
 import { ProductService } from "@/services/produit.service";
 
 export default function ProductsPage() {
@@ -17,6 +17,8 @@ export default function ProductsPage() {
   const [stats, setStats] = useState({ totalProducts: 0, stockValue: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [stock, setStock] = useState("");
 
   const fetchCatalog = async () => {
     try {
@@ -36,10 +38,13 @@ export default function ProductsPage() {
     fetchCatalog();
   }, []);
 
-  // Filtrage local en temps réel par le nom du produit
-  const filteredProducts = products.filter((product) =>
-    product.name.toLowerCase().includes(search.toLowerCase())
+  const categories = [...new Set(products.map((p) => p.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+  const filteredProducts = products.filter((p) =>
+    p.name.toLowerCase().includes(search.trim().toLowerCase()) &&
+    (!category || p.category === category) &&
+    (!stock || (stock === "out" ? p.stock === 0 : p.stock > 0 && p.stock <= LOW_STOCK))
   );
+  const selectClass = "h-10 rounded-xl border border-zinc-700 bg-[#12201a] px-3 text-sm text-zinc-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400";
 
   return (
     <div className="space-y-6">
@@ -99,9 +104,15 @@ export default function ProductsPage() {
             className="pl-10 bg-[#12201a] border-zinc-800 text-zinc-300 focus-visible:ring-[#1a9465]"
           />
         </div>
-        <Button variant="outline" className="border-zinc-800 text-zinc-400">
-          <Filter className="mr-2 h-4 w-4" /> Filtres
-        </Button>
+        <select aria-label="Catégorie" value={category} onChange={(e) => setCategory(e.target.value)} className={selectClass}>
+          <option value="">Toutes les catégories</option>
+          {categories.map((c) => <option key={c}>{c}</option>)}
+        </select>
+        <select aria-label="Stock" value={stock} onChange={(e) => setStock(e.target.value)} className={selectClass}>
+          <option value="">Tout le stock</option>
+          <option value="low">Bientôt épuisé</option>
+          <option value="out">Épuisé</option>
+        </select>
       </div>
 
       {/* Table des Produits Restructurée */}
