@@ -1,0 +1,18 @@
+import { BookIcon, Calendar, LayoutDashboard, MessageSquare, ShoppingBag, Users } from "lucide-react";
+
+const menuItems = [
+  { name: "Vue d'ensemble", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Mes Agents", href: "/dashboard/agents", icon: Users },
+
+  // Onglets visibles uniquement si le module "Ventes" (salling_product) est actif
+  { name: "Catalogue", href: "/dashboard/products", icon: ShoppingBag, requiredModule: "salling_product" },
+  { name: "Commandes", href: "/dashboard/orders", icon: MessageSquare, requiredModule: "salling_product" },
+
+  // Onglets visibles uniquement si le module "Gestion des Réservations" (booking_management) est actif
+  { name: "Reservations", href: "/dashboard/event", icon: BookIcon, requiredModule: "booking_management" },
+  { name: "Events", href: "/dashboard/booking", icon: Calendar, requiredModule: "booking_management" },
+];
+
+/** Entrées du menu accessibles avec les modules de l'utilisateur. */
+export const visibleMenuItems = (modules: string[] = []) =>
+  menuItems.filter((item) => !item.requiredModule || modules.includes(item.requiredModule));

@@ -1,53 +1,27 @@
 "use client";
 
-import { Search, Bell, ChevronDown, User, Settings, LogOut, Menu, Zap, LayoutDashboard, ShoppingBag, MessageSquare } from "lucide-react"; // Ajout de Menu et Zap
+import { Bell, ChevronDown, LogOut, Menu, Zap } from "lucide-react";
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
   DropdownMenuItem, 
-  DropdownMenuLabel, 
-  DropdownMenuSeparator, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"; // Modifier selon votre chemin exact, souvent @/components/ui/sheet
-import { useRouter, usePathname } from 'next/navigation'; // Ajout de usePathname
+import { usePathname } from 'next/navigation';
 import Link from "next/link"; // Ajout de Link
 import { cn } from "@/lib/utils"; // Ajout de cn
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input";
-import Cookies from "js-cookie";
-import { AuthServices } from "@/services/auth.service";
 import { useUserAuthStore } from "@/store/userAuthStore";
-
-// Duplication des items pour le menu mobile (ou à exporter depuis sidebar.tsx)
-const menuItems = [
-  { name: "Vue d'ensemble", href: "/dashboard", icon: LayoutDashboard }, // Assurez-vous d'importer ces icônes si nécessaire ou réutilisez la même logique
-  { name: "Mes Agents", href: "/dashboard/agents", icon: User },
-  { name: "Catalogue", href: "/dashboard/products", icon: ShoppingBag },
-  { name: "Commandes", href: "/dashboard/orders", icon: MessageSquare },
-  { name: "Paramètres", href: "/dashboard/settings", icon: Settings },
-];
+import { visibleMenuItems } from "./menu-items";
 
 export function Topbar() {
-  const router = useRouter();
   const pathname = usePathname();
-  const {user , loading} = useUserAuthStore();
-  console.log('user',user);
+  const { user, logout: clearSession } = useUserAuthStore();
   const logout = async () => {
-  try {
-    // 1. On appelle le back pour supprimer le cookie HTTP-Only
-    await AuthServices.logout();
-    useUserAuthStore.getState().logout(); 
-    
-  
+    await clearSession();
     window.location.href = '/auth/login';
-    
-  } catch (error) {
-    console.error("Erreur lors du logout:", error);
-    // En cas d'échec réseau, on force quand même la sortie côté client
-    window.location.href = '/auth/login';
-  }
-};
+  };
 
   return (
     <header className="flex h-16 items-center justify-between border-b border-border bg-sidebar px-4 md:px-8">
@@ -76,7 +50,7 @@ export function Topbar() {
 
               {/* Liens de navigation mobile */}
               <nav className="flex-1 space-y-1 px-3 py-4">
-                {menuItems.map((item) => {
+                {visibleMenuItems(user?.module).map((item) => {
                   const isActive = pathname === item.href;
                   return (
                     <Link

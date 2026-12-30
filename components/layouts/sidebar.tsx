@@ -4,34 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { 
-  LayoutDashboard, 
-  Users, 
-  ShoppingBag, 
-  MessageSquare, 
-  Settings,
   Zap,
-  Calendar,
   ChevronLeft,
-  ChevronRight,
-  BookIcon
+  ChevronRight
 } from "lucide-react";
 import { useUserAuthStore } from "@/store/userAuthStore";
-
-// 1. On structure le menu en ajoutant le module requis pour afficher chaque onglet
-const menuItems = [
-  { name: "Vue d'ensemble", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Mes Agents", href: "/dashboard/agents", icon: Users },
-  
-  // Onglets visibles uniquement si le module "Ventes" (salling_product) est actif
-  { name: "Catalogue", href: "/dashboard/products", icon: ShoppingBag, requiredModule: "salling_product" },
-  { name: "Commandes", href: "/dashboard/orders", icon: MessageSquare, requiredModule: "salling_product" },
-  
-  // Onglets visibles uniquement si le module "Gestion des Réservations" (booking_management) est actif
-  { name: "Events", href: "/dashboard/event", icon: BookIcon, requiredModule: "booking_management" },
-  { name: "Reservations", href: "/dashboard/booking", icon: Calendar, requiredModule: "booking_management" },
-
-  // { name: "Paramètres", href: "/dashboard/settings", icon: Settings },
-];
+import { visibleMenuItems } from "./menu-items";
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -41,13 +19,9 @@ interface SidebarProps {
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const pathname = usePathname();
   
-  // 2. On récupère l'utilisateur depuis ton store Zustand
-  const { user, loading } = useUserAuthStore();
+  // On récupère l'utilisateur depuis ton store Zustand
+  const { user } = useUserAuthStore();
 
-  // Extraction sécurisée des modules de l'utilisateur (on prévoit un tableau vide par défaut si pas connecté)
-  const userModules = user?.module || [];
-  console.log('user' , user);
-  console.log('user module' , userModules);
   return (
     <aside 
       className={cn(
@@ -75,12 +49,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
       {/* Navigation Dynamique */}
       <nav className="flex-1 space-y-1 px-3 py-4">
-        {menuItems.map((item) => {
-          // 3. LOGIQUE DE FILTRAGE : Si l'onglet demande un module et que le user ne l'a pas, on ne l'affiche pas
-          if (item.requiredModule && !userModules.includes(item.requiredModule)) {
-            return null;
-          }
-
+        {visibleMenuItems(user?.module).map((item) => {
           const isActive = pathname === item.href;
           return (
             <Link

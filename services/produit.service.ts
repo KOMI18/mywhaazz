@@ -43,6 +43,6 @@ export const ProductService = {
   },
 
   delete: async (productId: string): Promise<void> => {
-    await api.delete(`/products/delete/${productId}`);
+    await api.delete(`/products/${productId}`);
   },
 };

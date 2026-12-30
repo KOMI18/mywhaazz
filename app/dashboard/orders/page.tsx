@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, Loader2, MapPin } from "lucide-react";
+import { Loader2, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
+import { apiErrorMessage } from "@/lib/api";
 import { OrderService } from "@/services/order.service";
 import { Order } from "@/types/order";
 import { toast } from "sonner";
@@ -41,6 +41,7 @@ const statusMap = {
   PENDING: { label: "En attente", class: "bg-orange-500/10 text-orange-500 border-orange-500/20" },
   PAID: { label: "Payé", class: "bg-[#10b981]/10 text-[#10b981] border-[#10b981]/20" },
   SHIPPED: { label: "Expédié", class: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
+  CANCELLED: { label: "Annulé", class: "bg-red-500/10 text-red-400 border-red-500/20" },
 };
 
 export default function OrdersPage() {
@@ -63,6 +64,25 @@ export default function OrdersPage() {
 
     fetchOrders();
   }, []);
+
+  const updateStatus = async (id: string, status: Order["status"]) => {
+    try {
+      await OrderService.updateStatus(id, status);
+      setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+      toast.success("Commande mise à jour.");
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "Impossible de mettre à jour la commande."));
+    }
+  };
+
+  // L'annulation est définitive et remet les articles en stock : on demande confirmation
+  const handleStatusChange = (id: string, status: Order["status"]) => {
+    if (status !== "CANCELLED") return updateStatus(id, status);
+    toast("Annuler cette commande ?", {
+      description: "Cette action est définitive.",
+      action: { label: "Annuler la commande", onClick: () => updateStatus(id, status) },
+    });
+  };
 
   return (
     <div className="space-y-6 p-4 md:p-0">
@@ -147,9 +167,18 @@ export default function OrdersPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" className="text-zinc-500 hover:text-white">
-                          <ExternalLink className="h-4 w-4" />
-                        </Button>
+                        {order.status !== "CANCELLED" && (
+                          <select
+                            aria-label="Changer le statut"
+                            value={order.status}
+                            onChange={(e) => handleStatusChange(order.id, e.target.value as Order["status"])}
+                            className="h-8 rounded-lg bg-[#0f0f17] border border-zinc-800 text-xs text-zinc-300 px-2"
+                          >
+                            {Object.entries(statusMap).map(([value, { label }]) => (
+                              <option key={value} value={value}>{label}</option>
+                            ))}
+                          </select>
+                        )}
                       </TableCell>
                     </TableRow>
                   );

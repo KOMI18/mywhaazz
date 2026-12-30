@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
-import Cookies from 'js-cookie';
+import { API_URL } from '@/lib/api';
 
 interface SocketContextType {
   socket: Socket | null;
@@ -11,35 +11,31 @@ interface SocketContextType {
 
 const SocketContext = createContext<SocketContextType>({ socket: null, isConnected: false });
 
+// À monter uniquement dans le dashboard : le serveur exige une session.
 export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
-  const [socket, setSocket] = useState<Socket | null>(null);
+  // Origine seule : un chemin comme "/api" serait interprété comme un namespace Socket.io
+  const [socket] = useState<Socket>(() =>
+    io(new URL(API_URL).origin, {
+      autoConnect: false,
+      withCredentials: true, // envoie le cookie httpOnly
+      reconnectionAttempts: 5,
+    })
+  );
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    const token = Cookies.get('whaazz_token');
-    
-    // On n'établit la connexion que si l'utilisateur est authentifié
-    const socketInstance = io(process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001", {
-      auth: { token },
-      reconnectionAttempts: 5,
-    });
-
-    socketInstance.on('connect', () => {
-      setIsConnected(true);
-      console.log("Socket connected ✅");
-    });
-
-    socketInstance.on('disconnect', () => {
-      setIsConnected(false);
-      console.log("Socket disconnected ❌");
-    });
-
-    setSocket(socketInstance);
+    const onConnect = () => setIsConnected(true);
+    const onDisconnect = () => setIsConnected(false);
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    socket.connect();
 
     return () => {
-      socketInstance.disconnect();
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      socket.disconnect();
     };
-  }, []);
+  }, [socket]);
 
   return (
     <SocketContext.Provider value={{ socket, isConnected }}>

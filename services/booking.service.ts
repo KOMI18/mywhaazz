@@ -1,11 +1,10 @@
 import api from "@/lib/api";
-import { Availability, Booking, Resource , RessourceDTO } from "@/types/booking";
-import { id } from "date-fns/locale";
+import { Availability, Booking, Resource, RessourceDTO } from "@/types/booking";
 
 export const BookingService = {
     create: async (agentData: Resource): Promise<Resource> => {
-        const { data } = await api.post<Resource>("/booking/resource", agentData);
-        return data;
+        const { data } = await api.post<RessourceDTO>("/booking/resource", agentData);
+        return data.resource;
     },
     getRessource : async (id: string): Promise<Resource[]> => {
         const { data } = await api.get<Resource[]>(`/booking/getall?agentId=${id}`);
@@ -18,5 +17,8 @@ export const BookingService = {
     getbooking : async () : Promise<Booking[]> => {
         const { data } = await api.get<Booking[]>(`/booking/get-booking`);
         return data;
+    },
+    updateStatus : async (id: string, update: Partial<Pick<Booking, "status" | "paymentStatus">>) : Promise<void> => {
+        await api.put(`/booking/${id}/status`, update);
     }
 };

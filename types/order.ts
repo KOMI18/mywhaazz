@@ -13,7 +13,7 @@ export interface Order {
   id: string;
   customerPhone: string;
   totalAmount: number;
-  status: 'PENDING' | 'PAID' | 'SHIPPED';
+  status: 'PENDING' | 'PAID' | 'SHIPPED' | 'CANCELLED';
   location: string;
   customer_name: string;
   createdAt: string;

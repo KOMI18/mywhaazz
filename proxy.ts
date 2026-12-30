@@ -9,8 +9,21 @@ const MODULE_ROUTES_RESTRICTIONS = [
   { path: '/dashboard/booking', requiredModule: 'booking_management' },
 ];
 
+// Payload du JWT, ou null s'il est illisible ou expiré (la signature est vérifiée par l'API)
+function readToken(token: string): { modules?: string[] } | null {
+  try {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
+    return payload.exp && payload.exp * 1000 < Date.now() ? null : payload;
+  } catch {
+    return null;
+  }
+}
+
 export function proxy(request: NextRequest) {
-  const token = request.cookies.get('whaazz_token')?.value;
+  const cookie = request.cookies.get('whaazz_token')?.value;
+  const token = cookie ? readToken(cookie) : null;
   const { pathname } = request.nextUrl;
 
   // 1. Protection globale : Pas de token -> redirection login
@@ -25,35 +38,16 @@ export function proxy(request: NextRequest) {
 
   // 3. SÉCURITÉ DES MODULES VIA URL
   if (pathname.startsWith('/dashboard') && token) {
-    try {
-      // Décodage rapide et safe du Payload JWT sans vérification de signature complète (Edge compatible)
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(
-        atob(base64)
-          .split('')
-          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join('')
-      );
-      
-      const payload = JSON.parse(jsonPayload);
-      const userModules: string[] = payload.modules || [];
+    const userModules = token.modules || [];
 
-      // Vérifier si la route actuelle nécessite un module spécifique
-      const restriction = MODULE_ROUTES_RESTRICTIONS.find(route => 
-        pathname.startsWith(route.path)
-      );
+    // Vérifier si la route actuelle nécessite un module spécifique
+    const restriction = MODULE_ROUTES_RESTRICTIONS.find(route =>
+      pathname.startsWith(route.path)
+    );
 
-      // Si la route est restreinte et que l'utilisateur n'a pas le module -> Redirection vers l'accueil du dashboard
-      if (restriction && !userModules.includes(restriction.requiredModule)) {
-        return NextResponse.redirect(new URL('/dashboard', request.url));
-      }
-    } catch (error) {
-      console.error("Erreur décodage token dans middleware:", error);
-      // En cas de token corrompu, on nettoie et on renvoie au login
-      const response = NextResponse.redirect(new URL('/auth/login', request.url));
-      response.cookies.delete('whaazz_token');
-      return response;
+    // Si la route est restreinte et que l'utilisateur n'a pas le module -> Redirection vers l'accueil du dashboard
+    if (restriction && !userModules.includes(restriction.requiredModule)) {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
     }
   }
 

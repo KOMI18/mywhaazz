@@ -69,7 +69,7 @@ export function QuickAddSlotModal({ resourceId, bookingType, selectedDate }: Qui
     });
 
     // Envoi de la liste complète (le backend va boucler dessus grâce au .map dans Prisma)
-    await quickAddSlot(resourceId, slotsToSend);
+    if (!(await quickAddSlot(resourceId, slotsToSend))) return;
     
     // Reset et fermeture
     setTempSlots([]);

@@ -23,7 +23,6 @@ import { useBookingStore } from "@/store/useBookingStore";
 import { useAgentStore } from "@/store/useAgenteStore";
 import z from "zod";
 import {Resource} from '@/types/booking'
-import { id } from "date-fns/locale";
 interface AddServiceModalProps {
   onServiceCreated?: () => void;
 }
@@ -97,7 +96,7 @@ export function AddServiceModal({ onServiceCreated }: AddServiceModalProps) {
       agentId,
       availabilities
     }
-    await create(data);
+    if (!(await create(data))) return;
     onServiceCreated?.();
     setIsOpen(false);
   };

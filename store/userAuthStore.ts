@@ -3,6 +3,7 @@ import { RegisterDTO, LoginDTO } from "@/types/auth";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { toast } from "sonner";
+import { apiErrorMessage } from "@/lib/api";
 
 interface UserAuthState {
     user: RegisterDTO | null;
@@ -10,7 +11,7 @@ interface UserAuthState {
     
     login: (credentials: LoginDTO) => Promise<boolean>;
     register: (userData: RegisterDTO, confirmPassword: string) => Promise<boolean>;
-    logout: () => void; // Ajout d'une action logout pour vider le store proprement
+    logout: () => Promise<void>;
 }
 
 export const useUserAuthStore = create<UserAuthState>()(
@@ -28,9 +29,9 @@ export const useUserAuthStore = create<UserAuthState>()(
                     
                     set({ user: userPayload, loading: false });
                     return true;
-                } catch (e: any) {
+                } catch (e) {
                     console.error(e);
-                    toast.error(e.response?.data?.error || "Erreur lors de la connexion");
+                    toast.error(apiErrorMessage(e, "Erreur lors de la connexion"));
                     set({ loading: false });
                     return false;
                 }
@@ -42,16 +43,17 @@ export const useUserAuthStore = create<UserAuthState>()(
                     const response = await AuthServices.register(userData, confirmPassword);
                     set({ user: response.user, loading: false });
                     return true;
-                } catch (e: any) {
+                } catch (e) {
                     console.error(e);
-                    toast.error(e.response?.data?.error || "Erreur lors de l'inscription");
+                    toast.error(apiErrorMessage(e, "Erreur lors de l'inscription"));
                     set({ loading: false });
                     return false;
                 }
             },
 
-            logout: () => {
-                AuthServices.logout(); // Supprime le cookie côté serveur
+            logout: async () => {
+                // Supprime le cookie côté serveur ; en cas d'échec réseau, on sort quand même côté client
+                await AuthServices.logout().catch(console.error);
                 set({ user: null });  // Vide le localStorage automatiquement grâce au persist
             }
         }),

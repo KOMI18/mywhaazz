@@ -27,9 +27,10 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ProductService } from "@/services/produit.service";
+import { apiErrorMessage } from "@/lib/api";
 import { toast } from "sonner";
 
-export function AddProductModal() {
+export function AddProductModal({ onCreated }: { onCreated?: () => void }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -53,13 +54,15 @@ export function AddProductModal() {
     try {
       await ProductService.create(values);
 
-       toast.success("Produit ajouté avec succès !");
+      toast.success("Produit ajouté avec succès !");
+      onCreated?.();
       
       setOpen(false);
       form.reset();
       setImagePreview(null);
     } catch (error) {
       console.error(error);
+      toast.error(apiErrorMessage(error, "Impossible d'ajouter le produit."));
     } finally {
       setLoading(false);
     }

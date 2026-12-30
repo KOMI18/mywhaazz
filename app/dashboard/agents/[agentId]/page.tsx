@@ -52,15 +52,12 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
   }, [agentId]);
   useEffect(() => {
   if (!socket || !agent?.instanceName) {
-    console.log("Socket ou instanceName manquant", { socket: !!socket, name: agent?.instanceName });
     return;
   }
 
-  console.log("Tentative de join_instance pour :", agent.instanceName);
   socket.emit('join_instance', agent.instanceName);
 
   const handleStatusUpdate = (data: { status: AgentStatus }) => {
-    console.log("✅ Mise à jour reçue du serveur !", data); // LOG CRUCIAL
     setAgent((prev) => prev ? { ...prev, status: data.status } : null);
     if (data.status === 'CONNECTED') toast.success("WhatsApp connecté !");
   };
@@ -68,7 +65,6 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
   socket.on('status_update', handleStatusUpdate);
 
   return () => {
-    console.log("Nettoyage de l'écouteur pour :", agent.instanceName);
     socket.off('status_update', handleStatusUpdate);
   };
 }, [socket, agent?.instanceName]);
@@ -102,11 +98,8 @@ export default function AgentDetailsPage({ params }: { params: Promise<{ agentId
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await updateAgent(agentId, {
-        systemPrompt,
-      });
-    
-      toast.success("Configuration enregistrée");
+      // Le store affiche le résultat (succès ou erreur)
+      await updateAgent(agentId, { systemPrompt });
     } catch (err) {
       toast.error("Erreur lors de la sauvegarde");
     } finally {

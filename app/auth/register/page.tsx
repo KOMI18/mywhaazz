@@ -33,15 +33,17 @@ export default function OnboardingWizard() {
       toast.error("Les mots de passe ne correspondent pas.");
       return;
     }
+    if (accountData.password.length < 8) {
+      toast.error("Le mot de passe doit contenir au moins 8 caractères.");
+      return;
+    }
     // Ici, tu peux faire ton appel API d'inscription si tu veux inscrire direct
     setStep(2);
   };
 
   const handleStep2Submit = async () => {
-    accountData.module = selectedModules;
-    console.log(accountData);
-    await register(accountData, confirPassword);
-    setStep(3);
+    const success = await register({ ...accountData, module: selectedModules }, confirPassword);
+    if (success) setStep(3);
   };
 
   const handleFinalComplete = () => {
@@ -187,7 +189,7 @@ export default function OnboardingWizard() {
 
             <div className="flex justify-between items-center pt-2">
               <Button variant="ghost" onClick={() => setStep(1)} className="text-zinc-500 hover:text-white text-xs">Retour</Button>
-              <Button onClick={handleStep2Submit} className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs h-10 px-6 rounded-xl flex items-center gap-1.5">
+              <Button onClick={handleStep2Submit} disabled={loading} className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs h-10 px-6 rounded-xl flex items-center gap-1.5">
                 Suivant <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </div>

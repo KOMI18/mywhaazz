@@ -5,14 +5,12 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import axios from "axios";
 import { toast } from "sonner";
 import { Loader2, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { AuthServices } from "@/services/auth.service";
 import { useUserAuthStore } from "@/store/userAuthStore";
 const loginSchema = z.object({
   email: z.string().email("Email invalide"),
@@ -30,16 +28,12 @@ export default function LoginPage() {
 
   const onSubmit = async (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
-    try {
-      const data = await login(values);
-      
+    // Le store affiche lui-même le message d'erreur
+    if (await login(values)) {
       toast.success("Heureux de vous revoir !");
       router.push("/dashboard");
-    } catch (error: any) {
-      toast.error(error.response?.data?.error || "Connexion échouée");
-    } finally {
-      setIsLoading(false);
     }
+    setIsLoading(false);
   };
 
   return (

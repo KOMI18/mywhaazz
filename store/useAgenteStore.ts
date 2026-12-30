@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { Agent, CreateAgentDTO } from "@/types/agent";
 import { AgentService } from "@/services/agent.service";
 import { toast } from "sonner";
+import { apiErrorMessage } from "@/lib/api";
 
 interface AgentState {
   agents: Agent[];
@@ -41,6 +42,7 @@ export const useAgentStore = create<AgentState>((set, get) => ({
       return data;
     } catch (error) {
       console.error(error);
+      set({ loading: false });
       toast.error("Impossible de charger l'agent.");
     }
   },  
@@ -95,7 +97,7 @@ export const useAgentStore = create<AgentState>((set, get) => ({
     } catch (error) {
      set({loading : false});
       console.error(error);
-      toast.error("Impossible de supprimer cet agent.");
+      toast.error(apiErrorMessage(error, "Impossible de supprimer cet agent."));
     }
   },
 }));

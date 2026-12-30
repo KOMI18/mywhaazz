@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, Filter, Package, DollarSign, MoreVertical, Loader2 } from "lucide-react";
+import { Search, Filter, Package, DollarSign, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AddProductModal } from "@/components/products/add-product-modal";
+import { ProductActions } from "@/components/products/product-actions";
 import { Product } from "@/types/product";
 import { toast } from "sonner";
 import { ProductService } from "@/services/produit.service";
@@ -49,7 +50,7 @@ export default function ProductsPage() {
           <p className="text-zinc-500 text-sm">Gérez les articles de votre catalogue de vente.</p>
         </div>
         {/* Rafraîchissement automatique après l'ajout d'un produit */}
-        <AddProductModal  />
+        <AddProductModal onCreated={fetchCatalog} />
       </div>
 
       {/* Cartes de Statistiques Épurées */}
@@ -142,7 +143,7 @@ export default function ProductsPage() {
                         alt={product.name} 
                         className="h-full w-full object-cover"
                         onError={(e) => {
-                          (e.target as HTMLImageElement).src = "https://placehold.co";
+                          (e.target as HTMLImageElement).src = "/file.svg";
                         }}
                       />
                     </div>
@@ -158,9 +159,7 @@ export default function ProductsPage() {
                     </span>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" className="text-zinc-500 hover:text-white">
-                      <MoreVertical className="h-4 w-4" />
-                    </Button>
+                    <ProductActions product={product} onChanged={fetchCatalog} />
                   </TableCell>
                 </TableRow>
               ))

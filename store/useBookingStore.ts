@@ -1,18 +1,20 @@
 import { create } from "zustand";
-import { RessourceDTO , Resource, Availability, Booking } from "@/types/booking";
+import { Resource, Availability, Booking } from "@/types/booking";
 import { BookingService } from "@/services/booking.service";
-import { stat } from "fs";
+import { apiErrorMessage } from "@/lib/api";
+import { toast } from "sonner";
 interface BookingState {
     booking: Resource[];
     loading: boolean;
     event:Booking[];
     create: (agentData: Resource) => Promise<boolean | undefined>;
     getRessource: (id: string) => Promise<Resource[] | undefined>;
-    quickAddSlot : (id : string , slotData:Partial<Availability>[]) => void;
+    quickAddSlot : (id : string , slotData:Partial<Availability>[]) => Promise<boolean>;
     getbooking : () => Promise<void>;
+    updateBooking : (id: string, update: Partial<Pick<Booking, "status" | "paymentStatus">>) => Promise<void>;
 }
 
-export const useBookingStore = create<BookingState>((set, get) => ({
+export const useBookingStore = create<BookingState>((set) => ({
     booking: [],
     loading: false,
     event:[],
@@ -23,7 +25,9 @@ export const useBookingStore = create<BookingState>((set, get) => ({
         set((state) => ({ booking: [...state.booking, data] }));
         return true;
         }catch(e){
-            console.log(e);
+            console.error(e);
+            toast.error(apiErrorMessage(e, "Impossible de créer la prestation."));
+            return false;
         } finally{
             set({ loading: false });
         }
@@ -35,11 +39,21 @@ export const useBookingStore = create<BookingState>((set, get) => ({
             const data  = await BookingService.getbooking();
             set({event: data});
         }catch(e){
-            console.log(e);
+            console.error(e);
+            toast.error("Impossible de charger les données.");
         } finally {
             set({ loading: false });
         }
         
+    },
+    updateBooking: async (id, update) => {
+        try {
+            await BookingService.updateStatus(id, update);
+            set((state) => ({ event: state.event.map((b) => (b.id === id ? { ...b, ...update } : b)) }));
+            toast.success("Réservation mise à jour.");
+        } catch (e) {
+            toast.error(apiErrorMessage(e, "Impossible de mettre à jour la réservation."));
+        }
     },
     getRessource: async (id: string) => {
         try{
@@ -48,7 +62,8 @@ export const useBookingStore = create<BookingState>((set, get) => ({
             set({booking: data});
             return data;
         }catch(e){
-            console.log(e);
+            console.error(e);
+            toast.error("Impossible de charger les données.");
         } finally {
             set({ loading: false });
         }
@@ -65,8 +80,11 @@ export const useBookingStore = create<BookingState>((set, get) => ({
                 ),
             };          
         });
+          return true;
     } catch (error) {
         console.error("Erreur quickAddSlot store:", error);
+        toast.error(apiErrorMessage(error, "Impossible d'ajouter les créneaux."));
+        return false;
     } finally {
         set({ loading: false });
     }

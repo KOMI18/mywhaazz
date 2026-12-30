@@ -10,14 +10,13 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "sonner";
 import { useBookingStore } from "@/store/useBookingStore";
-import { get } from "http";
 // Simulation de données (À remplacer par ton store Zustand ou un fetch API)
 
 export default function ClientBookingsPage() {
   // const [bookings, setBookings] = useState(MOCK_BOOKINGS);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
-  const { getbooking , event  } = useBookingStore();
+  const { getbooking , event, updateBooking } = useBookingStore();
   const bookings = event || []; 
 
   // 2. Chargement des données au montage du composant
@@ -120,7 +119,7 @@ export default function ClientBookingsPage() {
               filteredBookings.map((b) => (
                 <TableRow key={b.id} className="border-zinc-800 hover:bg-zinc-900/40 transition-colors">
                   {/* ID Unique */}
-                  <TableCell className="font-mono text-xs text-zinc-500">{b.id}</TableCell>
+                  <TableCell className="font-mono text-xs text-zinc-500" title={b.id}>{b.id.slice(0, 8)}</TableCell>
                   
                   {/* Coordonnées Client */}
                   <TableCell>
@@ -135,7 +134,7 @@ export default function ClientBookingsPage() {
                   <TableCell>
                     <div className="text-white text-sm flex items-center gap-1.5">
                       <Calendar className="h-3.5 w-3.5 text-zinc-500" />
-                      {format(b.date, "dd LMMM", { locale: fr })}
+                      {format(b.date, "dd MMM", { locale: fr })}
                     </div>
                     <div className="text-xs text-emerald-400 font-semibold mt-0.5">{b.timeSlot}</div>
                   </TableCell>
@@ -168,7 +167,30 @@ export default function ClientBookingsPage() {
                   </TableCell>
                   
                   {/* Actions de communication ou d'audit */}
-                  <TableCell className="text-right">
+                  <TableCell className="text-right whitespace-nowrap">
+                    {b.status === "PENDING" && (
+                      <Button variant="ghost" size="sm" onClick={() => updateBooking(b.id, { status: "CONFIRMED" })} className="text-emerald-400 hover:bg-emerald-500/10 text-xs">
+                        Confirmer
+                      </Button>
+                    )}
+                    {b.status !== "CANCELLED" && (
+                      <>
+                        <Button variant="ghost" size="sm" onClick={() => updateBooking(b.id, { paymentStatus: b.paymentStatus === "PAID" ? "UNPAID" : "PAID" })} className="text-amber-400 hover:bg-amber-500/10 text-xs">
+                          {b.paymentStatus === "PAID" ? "Marquer à régler" : "Marquer payé"}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => toast(`Annuler la réservation de ${b.clientName} ?`, {
+                            description: "Cette action est définitive.",
+                            action: { label: "Annuler la réservation", onClick: () => updateBooking(b.id, { status: "CANCELLED" }) },
+                          })}
+                          className="text-red-400 hover:bg-red-500/10 text-xs"
+                        >
+                          Annuler
+                        </Button>
+                      </>
+                    )}
                     <Button
                       variant="ghost"
                       size="sm"

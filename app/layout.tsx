@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Figtree } from "next/font/google"; // Police Maia
 import "./globals.css";
 import { Providers } from "@/components/providers"; // On va le créer
-import { SocketProvider } from "@/contexts/SocketContext";
 import { Toaster } from "@/components/ui/sonner"
 const figtree = Figtree({ subsets: ["latin"] });
 
@@ -18,10 +17,8 @@ export default function RootLayout({
     <html lang="fr" suppressHydrationWarning>
       <body className={`${figtree.className} antialiased`}>
         <Providers>
-          <SocketProvider>
-            {children}
-             <Toaster />
-          </SocketProvider>
+          {children}
+          <Toaster />
         </Providers>
       </body>
     </html>
