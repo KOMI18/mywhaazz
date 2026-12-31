@@ -42,7 +42,7 @@ export default function Page() {
       forWho={{ h: "Pour les commerces qui vendent déjà par message", items: ["Boutiques de vêtements et de pagnes", "Cosmétiques et parfums", "Téléphones et accessoires", "Alimentation et commandes à emporter"] }}
       faq={[
         { q: "Faut-il un site internet pour vendre ?", a: "Non. Vous ajoutez vos produits dans Whaazz avec un prix, une quantité et une photo. Vos clients continuent de vous écrire sur WhatsApp comme d'habitude." },
-        { q: "L'agent encaisse-t-il l'argent ?", a: "Non. Il indique votre numéro Mobile Money et demande la capture du dépôt. L'argent arrive directement chez vous et vous validez le paiement." },
+        { q: "L'agent encaisse-t-il l'argent ?", a: "Oui, si le client utilise le lien de paiement : la commande est confirmée automatiquement et l'argent s'ajoute à votre solde Whaazz, que vous retirez sur votre Mobile Money. Le client peut aussi payer directement sur votre numéro et envoyer la capture du dépôt, que vous vérifiez." },
         { q: "Que se passe-t-il si un article est épuisé ?", a: "La commande est refusée et l'agent prévient le client de la quantité restante." },
       ]}
       other={{ href: "/reservation-whatsapp", label: "prendre des réservations sur WhatsApp" }}

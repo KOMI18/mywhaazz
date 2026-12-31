@@ -146,7 +146,7 @@ export default function AgentPage({ params }: { params: Promise<{ agentId: strin
             <WriteHelp kind="instructions" context={() => ({ ...draft, current: draft.systemPrompt })} onApply={(systemPrompt) => set({ systemPrompt })} />
           </Section>
           <Section title="Paiement">
-            <Labeled label="Numéro Mobile Money donné aux clients" hint="Si ce champ est vide, l'agent dit que vous recontacterez le client pour le paiement.">
+            <Labeled label="Numéro Mobile Money donné aux clients" hint="L'agent le donne en plus du lien de paiement. Le client choisit.">
               <input value={draft.paymentInfo ?? ""} maxLength={200} onChange={(e) => set({ paymentInfo: e.target.value })} placeholder="Ex. : Orange Money 6XX XX XX XX (nom du compte)" className={cn(field, "h-12")} />
             </Labeled>
           </Section>

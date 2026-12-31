@@ -14,6 +14,7 @@ export interface Order {
   customerPhone: string;
   totalAmount: number;
   status: 'PENDING' | 'PAID' | 'SHIPPED' | 'CANCELLED';
+  paidOnlineAt?: string | null;
   location: string;
   customer_name: string;
   createdAt: string;

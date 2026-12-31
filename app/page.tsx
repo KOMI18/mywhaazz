@@ -12,7 +12,7 @@ const agentDoes = [
   "Donner vos prix et votre stock réels",
   "Demander le nom, la quantité et le lieu de livraison",
   "Enregistrer la commande ou le rendez-vous",
-  "Communiquer votre numéro Mobile Money",
+  "Donner un lien de paiement ou votre numéro Mobile Money",
 ];
 const youKeep = [
   "Votre catalogue, vos prix et vos horaires",
@@ -31,7 +31,7 @@ const faq = [
   { q: "Combien ça coûte ?", a: "L'offre Découverte est gratuite, avec un agent et 20 clients par mois. Les offres payantes commencent à 15 000 FCFA par mois, sans engagement." },
   { q: "Dois-je changer de numéro WhatsApp ?", a: "Non. Vous reliez votre numéro actuel en scannant un QR code, comme avec WhatsApp Web. Vous pouvez aussi utiliser un numéro réservé à votre activité." },
   { q: "L'agent peut-il inventer un prix ou un produit ?", a: "Il a pour consigne de répondre uniquement à partir de votre catalogue et de vos créneaux. Le stock est contrôlé au moment d'enregistrer la commande : si la quantité manque, elle est refusée." },
-  { q: "Comment mes clients paient-ils ?", a: "L'agent donne le numéro Mobile Money que vous avez indiqué, puis demande la capture du dépôt. C'est vous qui vérifiez la réception de l'argent et marquez la commande comme payée." },
+  { q: "Comment mes clients paient-ils ?", a: "Le client choisit. Avec le lien de paiement, il paie par Orange Money ou MTN MoMo, la commande est confirmée automatiquement et l'argent s'ajoute à votre solde Whaazz, que vous retirez sur votre Mobile Money. Avec votre propre numéro, il envoie la capture du dépôt et c'est vous qui vérifiez." },
   { q: "L'agent comprend-il les vocaux et les photos ?", a: "Oui. Il transcrit les messages vocaux et décrit les photos reçues pour retrouver l'article correspondant dans votre catalogue." },
   { q: "Répond-il dans les groupes ?", a: "Non. L'agent répond uniquement aux conversations privées. Vos groupes ne sont pas concernés." },
   { q: "Puis-je avoir plusieurs agents ?", a: "Oui. Chaque agent a son propre numéro WhatsApp, ses consignes et son numéro de paiement." },

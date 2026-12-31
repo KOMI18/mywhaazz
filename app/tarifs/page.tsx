@@ -13,7 +13,7 @@ const included = [
   "Réponses aux messages, aux photos et aux vocaux",
   "Catalogue, stock et commandes",
   "Prestations, créneaux et rendez-vous",
-  "Votre numéro Mobile Money donné aux clients",
+  "Lien de paiement et numéro Mobile Money donnés aux clients",
   "Choix des contacts à qui l'agent répond",
   "Tableau de bord sur téléphone et ordinateur",
 ];
@@ -21,9 +21,9 @@ const included = [
 const faq = [
   { q: "Comment sont comptés les clients ?", a: "Une personne qui écrit à vos agents compte une seule fois dans le mois, quel que soit le nombre de messages échangés. Le compteur repart à zéro le premier du mois." },
   { q: "Que se passe-t-il si j'atteins la limite ?", a: "L'agent continue de répondre aux clients déjà servis ce mois-ci. Il ne répond pas aux nouveaux : leurs messages restent dans votre WhatsApp et vous pouvez leur répondre vous-même, ou passer à l'offre supérieure." },
-  { q: "Comment changer d'offre ?", a: "Dans votre espace, ouvrez Paramètres choisissez une offre et payez avec MTN Mobile Money ou Orange Money. Elle est activée dès que le paiement est validé sur votre téléphone." },
+  { q: "Comment changer d'offre ?", a: "Dans votre espace, ouvrez Paramètres, choisissez une offre et payez avec MTN Mobile Money ou Orange Money. Elle est activée dès que le paiement est validé sur votre téléphone." },
   { q: "Suis-je engagé ?", a: "Non. Une offre se paie pour un mois et n'est pas renouvelée automatiquement. Si vous ne la renouvelez pas, votre compte repasse à l'offre Découverte et vous gardez vos données." },
-  { q: "Whaazz prend-il une commission sur mes ventes ?", a: "Non. Vos clients paient directement sur votre numéro Mobile Money." },
+  { q: "Whaazz prend-il une commission sur mes ventes ?", a: "Non. Si le client paie sur votre numéro Mobile Money, vous recevez tout directement. S'il utilise le lien de paiement, seuls les frais de notre partenaire Genuka Pay sont déduits, environ 3 % + 25 FCFA." },
 ];
 
 const ld = {

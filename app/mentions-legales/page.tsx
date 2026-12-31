@@ -19,6 +19,10 @@ export default function MentionsPage() {
           <p>Une offre payante se règle par Mobile Money, via Genuka Pay, et dure un mois à partir du paiement. Elle n&apos;est pas renouvelée automatiquement.</p>
           <p>À la fin du mois, sans nouveau paiement, le compte repasse à l&apos;offre Découverte et garde ses données. Pour toute question sur un paiement, écrivez à {mail}.</p>
         </> },
+        { title: "Lien de paiement et retraits", body: <>
+          <p>Quand un client paie avec le lien, le paiement est encaissé par Genuka Pay sur le compte de Whaazz, pour le commerçant. La somme, frais de Genuka Pay déduits, s&apos;ajoute au solde du commerçant. Whaazz ne prend pas de commission.</p>
+          <p>Le commerçant demande le retrait vers son Mobile Money depuis sa page Solde, après le délai qui y est indiqué. Chaque retrait est validé par Genuka Pay. Le vendeur reste le commerçant : c&apos;est lui qui livre et qui rembourse ses clients.</p>
+        </> },
         { title: "Réponses de l'agent", body: <p>Les réponses sont rédigées par une intelligence artificielle à partir des informations du commerçant. Elles peuvent contenir des erreurs : le commerçant reste responsable de ses prix, de ses ventes et de ses rendez-vous.</p> },
         { title: "Marques", body: <p>Whaazz est un service indépendant, sans lien avec WhatsApp ni Meta. Les marques citées appartiennent à leurs propriétaires.</p> },
       ]}

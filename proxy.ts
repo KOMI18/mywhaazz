@@ -5,6 +5,7 @@ import type { NextRequest } from 'next/server';
 const MODULE_ROUTES_RESTRICTIONS = [
   { path: '/dashboard/products', requiredModule: 'salling_product' },
   { path: '/dashboard/orders', requiredModule: 'salling_product' },
+  { path: '/dashboard/solde', requiredModule: 'salling_product' },
   { path: '/dashboard/event', requiredModule: 'booking_management' },
   { path: '/dashboard/booking', requiredModule: 'booking_management' },
 ];

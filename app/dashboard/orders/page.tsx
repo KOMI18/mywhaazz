@@ -62,6 +62,7 @@ export default function OrdersPage() {
                   <p className="mt-1 text-sm text-zinc-400">N° {o.id}, {new Date(o.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</p>
                 </div>
                 <div className="min-w-0 text-[15px] text-zinc-300">
+                  {o.paidOnlineAt && <p className={cn("mb-1 font-semibold", o.status === "CANCELLED" ? "text-[#ffb4a9]" : "text-emerald-300")}>{o.status === "CANCELLED" ? "Payée en ligne après annulation : remboursez le client." : "Payée en ligne"}</p>}
                   {o.items.map((i) => <p key={i.id} className="break-words">{i.quantity} × {i.product?.name ?? "Produit retiré"}</p>)}
                   <p className="mt-1 flex items-start gap-1.5 text-zinc-400"><MapPin className="mt-1 size-3.5 shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">{o.location || "Lieu non précisé"}</span></p>
                 </div>
