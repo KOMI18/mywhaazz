@@ -5,6 +5,7 @@ import { use, useCallback, useEffect, useState } from "react";
 import { ArrowLeft, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import { ContactRules } from "@/components/agents/contact-rules";
+import { WriteHelp } from "@/components/agents/write-help";
 import { Pairing } from "@/components/auth/pairing";
 import { Busy, button, Empty, field, focusRing, Labeled, Loading, PageHeader, Pill, Section } from "@/components/dashboard/ui";
 import { useSocket } from "@/contexts/SocketContext";
@@ -137,11 +138,12 @@ export default function AgentPage({ params }: { params: Promise<{ agentId: strin
               <Labeled label="Nom de l'agent"><input {...text("name")} /></Labeled>
               <Labeled label="Nom de l'entreprise"><input {...text("businessName")} /></Labeled>
               <div className="sm:col-span-2"><Labeled label="Domaine d'activité"><input {...text("domain")} /></Labeled></div>
-              <div className="sm:col-span-2"><Labeled label="Ce que l'agent doit faire"><textarea required rows={3} value={draft.businessGoal} onChange={(e) => set({ businessGoal: e.target.value })} className={cn(field, "py-3")} /></Labeled></div>
+              <div className="sm:col-span-2"><Labeled label="Ce que l'agent doit faire"><textarea required rows={3} value={draft.businessGoal} onChange={(e) => set({ businessGoal: e.target.value })} className={cn(field, "py-3")} /></Labeled><WriteHelp kind="goal" context={() => ({ ...draft, current: draft.businessGoal })} onApply={(businessGoal) => set({ businessGoal })} /></div>
             </div>
           </Section>
           <Section title="Consignes" intro="Le ton, les formules à employer, ce qu'il faut éviter. Les prix et le stock viennent de votre catalogue.">
             <Labeled label="Consignes pour l'agent"><textarea rows={9} value={draft.systemPrompt ?? ""} onChange={(e) => set({ systemPrompt: e.target.value })} placeholder="Ex. : Tutoie les clients et propose la livraison à Douala." className={cn(field, "py-3")} /></Labeled>
+            <WriteHelp kind="instructions" context={() => ({ ...draft, current: draft.systemPrompt })} onApply={(systemPrompt) => set({ systemPrompt })} />
           </Section>
           <Section title="Paiement">
             <Labeled label="Numéro Mobile Money donné aux clients" hint="Si ce champ est vide, l'agent dit que vous recontacterez le client pour le paiement.">

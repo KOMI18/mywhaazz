@@ -1,5 +1,6 @@
 "use client";
 
+import { WriteHelp } from "@/components/agents/write-help";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -148,7 +149,8 @@ export function AddAgentModal({ onSuccess }: AddAgentModalProps) {
                     <FormLabel>Objectif de l'agent</FormLabel>
                     <FormControl>
                      <Textarea className="bg-[#0a1511] border-zinc-800 text-white focus:border-primary/50" placeholder="Ex: Aider les clients à réserver une chambre..." {...field} />
-                    </FormControl>                    
+                    </FormControl>
+                    <WriteHelp kind="goal" context={() => ({ ...form.getValues(), current: field.value })} onApply={(text) => form.setValue("businessGoal", text, { shouldValidate: true })} />
                   </FormItem>
                 )}
               />

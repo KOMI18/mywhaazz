@@ -26,6 +26,15 @@ export const AgentService = {
     return data;
   },
 
+  /** Propose un texte à partir d'une demande écrite ou vocale. N'enregistre rien. */
+  helpWrite: async ({ audio, ...fields }: { kind: "goal" | "instructions"; request: string; audio?: Blob; current?: string | null; businessName?: string; domain?: string }): Promise<{ text: string }> => {
+    const form = new FormData();
+    Object.entries(fields).forEach(([key, value]) => form.append(key, value ?? ""));
+    if (audio) form.append("audio", audio, "demande");
+    const { data } = await api.post("/agents/help-write", form, { headers: { "Content-Type": "multipart/form-data" } });
+    return data;
+  },
+
   getQRCode: async (agentId: string): Promise<{ base64: string; pairingCode?: string }> => {
     const { data } = await api.get(`/agents/${agentId}/qrcode`);
     return data;

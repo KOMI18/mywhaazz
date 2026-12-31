@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Loader2 } from "lucide-react";
 import * as z from "zod";
 import { authTitle, Field, FormError, Steps, Submit } from "@/components/auth/fields";
+import { WriteHelp } from "@/components/agents/write-help";
 import { Pairing } from "@/components/auth/pairing";
 import { apiErrorMessage } from "@/lib/api";
 import { AgentService } from "@/services/agent.service";
@@ -32,7 +33,7 @@ function AgentForm({ onCreated }: { onCreated: (a: Agent) => void }) {
   const modules = useUserAuthStore((s) => s.user?.module) ?? [];
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const { register, handleSubmit, formState } = useForm<z.infer<typeof schema>>({
+  const { register, handleSubmit, formState, getValues, setValue } = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: { businessName: "", domain: "", businessGoal: defaultGoal(modules), paymentInfo: "" },
   });
@@ -57,6 +58,7 @@ function AgentForm({ onCreated }: { onCreated: (a: Agent) => void }) {
         <Field label="Nom de votre entreprise" autoComplete="organization" error={e.businessName?.message} {...register("businessName")} />
         <Field label="Domaine" placeholder="Ex. : prêt-à-porter, salon de coiffure" error={e.domain?.message} {...register("domain")} />
         <Field label="Ce que l'agent doit faire" multiline error={e.businessGoal?.message} {...register("businessGoal")} />
+        <WriteHelp theme="light" kind="goal" context={() => ({ ...getValues(), current: getValues("businessGoal") })} onApply={(text) => setValue("businessGoal", text, { shouldValidate: true })} />
         <Field label="Numéro de paiement (facultatif)" placeholder="Ex. : Orange Money 6XX XX XX XX, au nom de…" hint="L'agent le donne à vos clients. Sans numéro, il dit que vous les recontacterez." error={e.paymentInfo?.message} {...register("paymentInfo")} />
         <FormError>{error}</FormError>
         <Submit type="submit" loading={busy}>Créer l&apos;agent</Submit>
