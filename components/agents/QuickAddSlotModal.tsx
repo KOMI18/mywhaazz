@@ -1,5 +1,8 @@
 "use client";
 
+import { button } from "@/components/dashboard/ui";
+import { cn } from "@/lib/utils";
+
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -82,9 +85,7 @@ export function QuickAddSlotModal({ resourceId, bookingType, selectedDate }: Qui
       if (!open) setTempSlots([]); // Reset la liste si on ferme la modal
     }}>
       <DialogTrigger asChild>
-        <Button size="sm" className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs h-9">
-          <Plus className="mr-1.5 h-3.5 w-3.5" /> Gérer les sessions du jour
-        </Button>
+        <button type="button" className={cn(button.quiet, "w-full")}><Plus className="size-4" aria-hidden="true" /> Gérer les créneaux du jour</button>
       </DialogTrigger>
       
       <DialogContent className="bg-[#12201a] border-zinc-800 text-white max-w-md p-6 rounded-xl">

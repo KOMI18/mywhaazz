@@ -15,6 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { button } from "@/components/dashboard/ui";
 import {
   Form,
   FormControl,
@@ -71,15 +72,13 @@ export function AddProductModal({ onCreated }: { onCreated?: () => void }) {
   return (
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if(!v) { form.reset(); setImagePreview(null); } }}>
       <DialogTrigger asChild>
-        <Button className="bg-[#1a9465] hover:bg-[#17805a] text-white">
-          <Plus className="mr-2 h-4 w-4" /> Nouveau Produit
-        </Button>
+        <button type="button" className={button.primary}><Plus className="size-4" aria-hidden="true" /> Ajouter un produit</button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto bg-[#12201a] border-zinc-800 text-white">
         <DialogHeader>
           <DialogTitle>Ajouter au catalogue</DialogTitle>
           <DialogDescription className="text-zinc-500">
-            Le produit sera immédiatement disponible pour l'agent sélectionné.
+            Vos agents pourront le proposer tout de suite.
           </DialogDescription>
         </DialogHeader>
 

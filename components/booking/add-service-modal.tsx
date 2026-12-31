@@ -7,6 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { button } from "@/components/dashboard/ui";
 import { Button } from "@/components/ui/button";
 import { Step1 } from "./step-1";
 import { Step2 } from "./step-2";
@@ -117,13 +118,10 @@ export function AddServiceModal({ onServiceCreated }: AddServiceModalProps) {
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}  >
       <DialogTrigger asChild>
-        <Button className="bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold px-5 h-11 rounded-xl">
-          <Plus className="mr-2 h-5 w-5" />
-          Ajouter une prestation
-        </Button>
+        <button type="button" className={button.primary}><Plus className="size-4" aria-hidden="true" /> Ajouter une prestation</button>
       </DialogTrigger>
 
-      <DialogContent className="bg-[#0e1a15]  !max-w-4xl border-zinc-800 text-white  p-0 rounded-2xl overflow-hidden gap-0">
+      <DialogContent className="bg-[#0e1a15]  !max-w-4xl border-zinc-800 text-white  p-0 rounded-2xl max-h-[92dvh] overflow-y-auto gap-0">
         {/* Header */}
         <DialogHeader className="px-7 pt-6 pb-5 border-b border-zinc-800 flex-row items-center justify-between space-y-0">
           <div className="flex items-center gap-3.5">

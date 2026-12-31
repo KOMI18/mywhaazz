@@ -26,6 +26,7 @@ export function CtaLink({ href, tone = "forest", className, children }: { href: 
 const links = [
   { href: "/vendre-sur-whatsapp", label: "Vendre" },
   { href: "/reservation-whatsapp", label: "Réserver" },
+  { href: "/tarifs", label: "Tarifs" },
   { href: "/#fonctionnement", label: "Fonctionnement" },
   { href: "/#questions", label: "Questions" },
 ];
@@ -38,7 +39,7 @@ export function SiteHeader() {
       </a>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
         <Logo />
-        <nav aria-label="Principale" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Principale" className="hidden items-center gap-7 lg:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={cn("rounded text-[15px] font-medium text-soft hover:text-ink", focus)}>{l.label}</Link>
           ))}

@@ -28,6 +28,7 @@ const steps = [
 ];
 
 const faq = [
+  { q: "Combien ça coûte ?", a: "L'offre Découverte est gratuite, avec un agent et 20 clients par mois. Les offres payantes commencent à 15 000 FCFA par mois, sans engagement." },
   { q: "Dois-je changer de numéro WhatsApp ?", a: "Non. Vous reliez votre numéro actuel en scannant un QR code, comme avec WhatsApp Web. Vous pouvez aussi utiliser un numéro réservé à votre activité." },
   { q: "L'agent peut-il inventer un prix ou un produit ?", a: "Il a pour consigne de répondre uniquement à partir de votre catalogue et de vos créneaux. Le stock est contrôlé au moment d'enregistrer la commande : si la quantité manque, elle est refusée." },
   { q: "Comment mes clients paient-ils ?", a: "L'agent donne le numéro Mobile Money que vous avez indiqué, puis demande la capture du dépôt. C'est vous qui vérifiez la réception de l'argent et marquez la commande comme payée." },

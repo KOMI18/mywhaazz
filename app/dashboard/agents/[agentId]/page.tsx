@@ -1,247 +1,165 @@
 "use client";
 
-import { Pairing } from "@/components/auth/pairing";
-import { useState , useCallback, useEffect , use} from "react";
-import { 
-  MessageSquare, 
-  Settings2, 
-  Smartphone, 
-  Save, 
-  RefreshCcw, 
-  Zap,
-  CheckCircle2,
-  RefreshCw,
-  QrCode,
-  LogOut,
-  Loader2
-} from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AgentService } from "@/services/agent.service";
-import { Agent, AgentStatus } from "@/types/agent";
+import Link from "next/link";
+import { use, useCallback, useEffect, useState } from "react";
+import { ArrowLeft, QrCode } from "lucide-react";
 import { toast } from "sonner";
+import { ContactRules } from "@/components/agents/contact-rules";
+import { Pairing } from "@/components/auth/pairing";
+import { Busy, button, Empty, field, focusRing, Labeled, Loading, PageHeader, Pill, Section } from "@/components/dashboard/ui";
 import { useSocket } from "@/contexts/SocketContext";
-import { useAgentStore } from "@/store/useAgenteStore";
-export default function AgentDetailsPage({ params }: { params: Promise<{ agentId: string }> }) {
-  const [agent, setAgent] = useState<Agent | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
-  const {getOnAgent , loading , updateAgent} = useAgentStore();
-  const [isLogout, setLogoutInstance] = useState(false);
-  const [qrCode, setQrCode] = useState<string | null>(null);
-  const [loadingQr, setLoadingQr] = useState(false);
-  const [systemPrompt, setSystemPrompt] = useState("");
-  const [paymentInfo, setPaymentInfo] = useState("");
-   const resolvedParams = use(params);
-   const { socket, isConnected } = useSocket();
-  const agentId = resolvedParams.agentId;
-  // 1. Charger les données de l'agent
-  const loadAgent = useCallback(async () => {
-    try {
-      const data = await getOnAgent(agentId);
-      if(!data) return;
-      setAgent(data);
-      
-      setSystemPrompt(data.systemPrompt || "");
-      setPaymentInfo(data.paymentInfo || "");
-    } catch (err) {
-      toast.error("Erreur lors du chargement de l'agent");
-    }
-  }, [agentId]);
-  useEffect(() => {
-  if (!socket || !agent?.instanceName) {
-    return;
+import { apiErrorMessage } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import { AgentService } from "@/services/agent.service";
+import { Agent, AgentStatus, agentState } from "@/types/agent";
+
+type Draft = Pick<Agent, "name" | "businessName" | "domain" | "businessGoal" | "systemPrompt" | "paymentInfo" | "replyMode" | "contacts">;
+const toDraft = (a: Agent): Draft => ({
+  name: a.name, businessName: a.businessName, domain: a.domain, businessGoal: a.businessGoal,
+  systemPrompt: a.systemPrompt ?? "", paymentInfo: a.paymentInfo ?? "", replyMode: a.replyMode ?? "ALL", contacts: a.contacts ?? [],
+});
+
+function Connection({ agent, onChange }: { agent: Agent; onChange: (a: Agent) => void }) {
+  const [qr, setQr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async (action: () => Promise<void>, fallback: string) => {
+    setBusy(true);
+    try { await action(); } catch (e) { toast.error(apiErrorMessage(e, fallback)); }
+    setBusy(false);
+  };
+  const showQr = () => run(async () => {
+    const { base64 } = await AgentService.getQRCode(agent.id);
+    if (!base64) { toast.info("WhatsApp est déjà relié ou en cours de connexion."); return; }
+    setQr(base64.startsWith("data:image") ? base64 : `data:image/png;base64,${base64}`);
+  }, "Impossible d'afficher le QR code. Réessayez dans un instant.");
+  const disconnect = () => run(async () => {
+    await AgentService.logout(agent.id);
+    setQr(null);
+    onChange({ ...agent, status: "DISCONNECTED", isActive: false });
+    toast.success("WhatsApp est déconnecté.");
+  }, "Impossible de déconnecter WhatsApp.");
+
+  if (agent.status === "CONNECTED") {
+    return (
+      <Section title="Connexion WhatsApp" intro="Votre numéro est relié. L'agent reçoit les messages.">
+        <button
+          type="button" disabled={busy} className={cn(button.danger, "-ml-4")}
+          onClick={() => toast("Déconnecter WhatsApp ?", { description: "L'agent ne répondra plus tant que vous ne le reliez pas à nouveau.", action: { label: "Déconnecter", onClick: disconnect } })}
+        >
+          {busy && <Busy />} Déconnecter ce numéro
+        </button>
+      </Section>
+    );
   }
+  return (
+    <Section title="Connexion WhatsApp" intro="Dans WhatsApp, ouvrez Appareils connectés, puis scannez le code.">
+      {qr && (
+        // eslint-disable-next-line @next/next/no-img-element -- image générée, en base64
+        <img src={qr} alt="QR code à scanner avec WhatsApp" className="mx-auto mb-4 aspect-square w-full max-w-72 rounded-xl bg-white p-3" />
+      )}
+      <button type="button" onClick={showQr} disabled={busy} className={cn(qr ? button.quiet : button.primary, "w-full")}>
+        {busy ? <Busy /> : <QrCode className="size-4" aria-hidden="true" />} {qr ? "Actualiser le code" : "Afficher le QR code"}
+      </button>
+      <details className="mt-3 rounded-xl bg-paper p-4 text-ink">
+        <summary className="cursor-pointer font-semibold">Sans QR code : utiliser un code</summary>
+        {/* La connexion change de nom : on recharge l'agent pour suivre son statut en direct */}
+        <div className="pt-4"><Pairing agentId={agent.id} onCode={() => AgentService.getOne(agent.id).then(onChange).catch(() => {})} /></div>
+      </details>
+    </Section>
+  );
+}
 
-  socket.emit('join_instance', agent.instanceName);
-
-  const handleStatusUpdate = (data: { status: AgentStatus }) => {
-    setAgent((prev) => prev ? { ...prev, status: data.status } : null);
-    if (data.status === 'CONNECTED') toast.success("WhatsApp connecté !");
-  };
-
-  socket.on('status_update', handleStatusUpdate);
-
-  return () => {
-    socket.off('status_update', handleStatusUpdate);
-  };
-}, [socket, agent?.instanceName]);
+export default function AgentPage({ params }: { params: Promise<{ agentId: string }> }) {
+  const { agentId } = use(params);
+  const { socket } = useSocket();
+  const [agent, setAgent] = useState<Agent | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    loadAgent();
-  }, [loadAgent]);
-  
- 
-  const generateQR = async () => {
-    setLoadingQr(true);
+    let current = true;
+    AgentService.getOne(agentId)
+      .then((a) => { if (current) { setAgent(a); setDraft(toDraft(a)); } })
+      .catch(() => { if (current) setFailed(true); });
+    return () => { current = false; };
+  }, [agentId]);
+
+  const instance = agent?.instanceName;
+  useEffect(() => {
+    if (!socket || !instance) return;
+    socket.emit("join_instance", instance);
+    const onStatus = (data: { instance: string; status: AgentStatus }) => {
+      if (data.instance !== instance) return;
+      setAgent((a) => a && { ...a, status: data.status });
+      if (data.status === "CONNECTED") toast.success("WhatsApp est relié.");
+    };
+    socket.on("status_update", onStatus);
+    return () => { socket.off("status_update", onStatus); };
+  }, [socket, instance]);
+
+  const set = useCallback((values: Partial<Draft>) => setDraft((d) => d && { ...d, ...values }), []);
+
+  if (failed) return <Empty title="Agent introuvable"><Link href="/dashboard/agents" className="font-semibold text-white underline underline-offset-4">Voir mes agents</Link></Empty>;
+  if (!agent || !draft) return <Loading label="Chargement de l'agent" />;
+
+  const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(agent));
+  const state = agentState({ ...agent, replyMode: toDraft(agent).replyMode });
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
     try {
-      const data = await AgentService.getQRCode(agentId);
-    
-      if (data.base64) {
-      const formattedQr = data.base64.startsWith('data:image') 
-        ? data.base64 
-        : `data:image/png;base64,${data.base64}`;
-      setQrCode(formattedQr);
-      } else {
-        toast.info("L'instance est déjà connectée ou en cours");
-      }
+      const saved = await AgentService.update(agentId, draft);
+      // La connexion a pu changer pendant l'enregistrement : on garde le statut affiché
+      setAgent((a) => ({ ...saved, status: a?.status ?? saved.status }));
+      setDraft(toDraft(saved));
+      toast.success("Modifications enregistrées.");
     } catch (err) {
-      toast.error("Impossible de générer le QR Code");
-    } finally {
-      setLoadingQr(false);
+      toast.error(apiErrorMessage(err, "Impossible d'enregistrer. Réessayez dans un instant."));
     }
+    setSaving(false);
   };
+  const text = (key: "name" | "businessName" | "domain") => ({ value: draft[key], required: true, maxLength: 120, className: cn(field, "h-12"), onChange: (e: React.ChangeEvent<HTMLInputElement>) => set({ [key]: e.target.value }) });
 
-
-  const handleSave = async () => {
-    setIsSaving(true);
-    try {
-      // Le store affiche le résultat (succès ou erreur)
-      await updateAgent(agentId, { systemPrompt, paymentInfo });
-    } catch (err) {
-      toast.error("Erreur lors de la sauvegarde");
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const logoutInstance = async () => {
-    try{
-      setLogoutInstance(true);
-        await AgentService.logout(agentId);
-        setAgent(prev => prev ? { ...prev, status: 'DISCONNECTED' , isActive: false } : null);
-        toast.success("Agent disconnected");
-    }catch(err){
-      toast.error("Impossible de se déconnecter");
-    }finally{
-      setLogoutInstance(false);
-    }
-    
-  };
-  if (loading ) return <div className="p-10 text-white">Chargement...</div>;
-  if(!agent) return <div className="p-10 text-white">Agent introuvable</div>;
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
-            <span>Agents</span>
-            <span>/</span>
-            <span className="text-emerald-400 font-medium">{agent.name}</span>
+    <div className="space-y-6 pb-24">
+      <Link href="/dashboard/agents" className={cn("inline-flex items-center gap-2 rounded text-[15px] text-zinc-400 hover:text-white", focusRing)}><ArrowLeft className="size-4" aria-hidden="true" /> Mes agents</Link>
+      <PageHeader title={agent.name} intro={agent.businessName}><Pill tone={state.tone}>{state.label}</Pill></PageHeader>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
+        <div className="lg:col-start-2 lg:row-start-1"><Connection agent={agent} onChange={setAgent} /></div>
+        <form id="agent" onSubmit={save} className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
+          <Section title="À qui il répond" intro="Les groupes ne sont jamais concernés.">
+            <ContactRules mode={draft.replyMode} contacts={draft.contacts} onChange={(replyMode, contacts) => set({ replyMode, contacts })} />
+          </Section>
+          <Section title="Votre activité" intro="L'agent se présente et répond à partir de ces informations.">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Labeled label="Nom de l'agent"><input {...text("name")} /></Labeled>
+              <Labeled label="Nom de l'entreprise"><input {...text("businessName")} /></Labeled>
+              <div className="sm:col-span-2"><Labeled label="Domaine d'activité"><input {...text("domain")} /></Labeled></div>
+              <div className="sm:col-span-2"><Labeled label="Ce que l'agent doit faire"><textarea required rows={3} value={draft.businessGoal} onChange={(e) => set({ businessGoal: e.target.value })} className={cn(field, "py-3")} /></Labeled></div>
+            </div>
+          </Section>
+          <Section title="Consignes" intro="Le ton, les formules à employer, ce qu'il faut éviter. Les prix et le stock viennent de votre catalogue.">
+            <Labeled label="Consignes pour l'agent"><textarea rows={9} value={draft.systemPrompt ?? ""} onChange={(e) => set({ systemPrompt: e.target.value })} placeholder="Ex. : Tutoie les clients et propose la livraison à Douala." className={cn(field, "py-3")} /></Labeled>
+          </Section>
+          <Section title="Paiement">
+            <Labeled label="Numéro Mobile Money donné aux clients" hint="Si ce champ est vide, l'agent dit que vous recontacterez le client pour le paiement.">
+              <input value={draft.paymentInfo ?? ""} maxLength={200} onChange={(e) => set({ paymentInfo: e.target.value })} placeholder="Ex. : Orange Money 6XX XX XX XX (nom du compte)" className={cn(field, "h-12")} />
+            </Labeled>
+          </Section>
+        </form>
+      </div>
+
+      {dirty && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-[#0a1511] px-4 py-3 sm:px-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3">
+            <p role="status" className="mr-auto hidden text-zinc-300 sm:block">Modifications non enregistrées</p>
+            <button type="button" onClick={() => setDraft(toDraft(agent))} className={button.quiet}>Annuler</button>
+            <button type="submit" form="agent" disabled={saving} className={button.primary}>{saving && <Busy />} Enregistrer</button>
           </div>
-          <h1 className="text-3xl text-white font-bold tracking-tight">Configuration</h1>
         </div>
-        <div className="flex items-center gap-3">
-          <Button onClick={handleSave} disabled={isSaving} className="bg-primary text-white shadow-lg shadow-primary/20">
-            {isSaving ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-            Sauvegarder
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Colonne Gauche */}
-        <div className="lg:col-span-2 space-y-6">
-          <Card className="bg-[#12201a] border-zinc-800">
-            <CardHeader>
-              <CardTitle className="text-white flex items-center gap-2">
-                <Zap className="text-emerald-400 h-5 w-5" /> Instructions de l'IA
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Textarea 
-                value={systemPrompt}
-                onChange={(e) => setSystemPrompt(e.target.value)}
-                placeholder="Décrivez le comportement de l'agent..."
-                className="min-h-[350px] bg-[#0a1511] border-zinc-800 text-zinc-300 resize-none focus:border-primary/50"
-              />
-            </CardContent>
-          </Card>
-          <Card className="bg-[#12201a] border-zinc-800">
-            <CardHeader>
-              <CardTitle className="text-white">Paiement</CardTitle>
-              <CardDescription>
-                Numéro Mobile Money que l&apos;agent communique à vos clients après une commande. S&apos;il est vide, l&apos;agent indique que vous les recontacterez.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Label htmlFor="paymentInfo" className="text-zinc-300">Numéro de paiement</Label>
-              <Input
-                id="paymentInfo"
-                value={paymentInfo}
-                maxLength={200}
-                onChange={(e) => setPaymentInfo(e.target.value)}
-                placeholder="Ex: Orange Money 6XX XX XX XX (Nom du compte)"
-                className="bg-[#0a1511] border-zinc-800 text-white focus:border-primary/50"
-              />
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Colonne Droite : Le Scan */}
-        <div className="space-y-6">
-          <Card className="bg-[#12201a] border-zinc-800">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm text-white font-medium flex items-center justify-between">
-                WhatsApp Status
-                <Badge className={agent.status === 'CONNECTED' ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" : "bg-orange-500/10 text-orange-500 border-orange-500/20"}>
-                  {agent.status === 'CONNECTED' ? "Actif" : "Déconnecté"}
-                </Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center py-6">
-              {agent.status === 'CONNECTED' ? (
-                <div className="text-center space-y-4">
-                  <div className="h-20 w-20 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="h-10 w-10 text-emerald-500" />
-                  </div>
-                  <p className="text-zinc-400 text-sm">Votre instance est liée avec succès.</p>
-                  <Button 
-                  variant="outline" 
-                  onClick={logoutInstance}
-                  disabled={isLogout}
-                   className="w-full border-zinc-800 text-zinc-400 hover:text-red-400">
-                    {isLogout ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <LogOut className="h-4 w-4 mr-2" />}
-                    Déconnecter
-                  </Button>
-                </div>
-              ) : (
-                <div className="w-full space-y-4">
-                  <div className="aspect-square bg-white rounded-xl flex items-center justify-center overflow-hidden border-4 border-[#0a1511]">
-                    {qrCode ? (
-                      <img src={qrCode} alt="Scan me" className="w-full  h-full p-2" />
-                    ) : (
-                      <div className="text-center p-4">
-                        <QrCode className="h-12 w-12 text-zinc-200 mx-auto mb-2" />
-                        <p className="text-xs text-zinc-400 italic">Cliquez sur générer pour afficher le code</p>
-                      </div>
-                    )}
-                  </div>
-                  <Button 
-                    className="w-full bg-primary hover:bg-primary/90" 
-                    onClick={generateQR} 
-                    disabled={loadingQr}
-                  >
-                    {loadingQr ? <RefreshCw className="h-4 w-4 animate-spin mr-2" /> : <QrCode className="h-4 w-4 mr-2" />}
-                    {qrCode ? "Actualiser le code" : "Générer le QR Code"}
-                  </Button>
-                  <details className="rounded-xl bg-paper p-4 text-ink">
-                    <summary className="cursor-pointer font-semibold">Sans QR code : utiliser un code</summary>
-                    <div className="pt-4">{/* La connexion change de nom : on recharge l'agent pour suivre son statut en direct */}
-                      <Pairing agentId={agentId} onCode={() => AgentService.getOne(agentId).then(setAgent).catch(() => {})} /></div>
-                  </details>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

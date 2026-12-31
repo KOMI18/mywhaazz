@@ -28,6 +28,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { AgentService } from "@/services/agent.service"; // Import du service
 import { Textarea } from "../ui/textarea";
+import { button } from "@/components/dashboard/ui";
 
 const formSchema = z.object({
   name: z.string().min(2, "Le nom doit avoir au moins 2 caractères"),
@@ -79,15 +80,13 @@ export function AddAgentModal({ onSuccess }: AddAgentModalProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20">
-          <Plus className="mr-2 h-4 w-4" /> Nouvel Agent
-        </Button>
+        <button type="button" className={button.primary}><Plus className="size-4" aria-hidden="true" /> Nouvel agent</button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px] bg-[#12201a] border-zinc-800 text-white">
         <DialogHeader>
           <DialogTitle className="text-emerald-400 text-xl">Créer un nouvel agent</DialogTitle>
           <DialogDescription className="text-zinc-400">
-            L'identifiant d'instance sera généré automatiquement par le système.
+            Vous relierez son numéro WhatsApp juste après.
           </DialogDescription>
         </DialogHeader>
 

@@ -1,52 +1,27 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { User, Settings, Wifi, WifiOff, Delete, Trash } from "lucide-react";
 import Link from "next/link";
-import { Agent } from "@/types/agent";
+import { button, panel, Pill } from "@/components/dashboard/ui";
+import { cn } from "@/lib/utils";
+import { Agent, agentState } from "@/types/agent";
 import { DeleteAgentModal } from "./delete-agent-model";
 
-interface AgentCardProps {
-  agent: Agent;
-  // onclose: (id : String) => void
-}
+const audience = (a: Agent) =>
+  a.replyMode === "ONLY" ? `Répond à ${a.contacts.length} contact${a.contacts.length > 1 ? "s" : ""}`
+  : a.replyMode === "EXCEPT" && a.contacts.length ? `Répond à tous, sauf ${a.contacts.length} contact${a.contacts.length > 1 ? "s" : ""}`
+  : a.replyMode === "PAUSED" ? "Ne répond à personne"
+  : "Répond à tout le monde";
 
-export function AgentCard({ agent  }: AgentCardProps) {
-  const isConnected = agent.status === 'CONNECTED';
-  // const handleclose = () => {
-  //   onclose(agent.id);
-  // }
+export function AgentCard({ agent }: { agent: Agent }) {
+  const state = agentState(agent);
   return (
-    <Card className="overflow-hidden bg-[#12201a] transition-all hover:shadow-md border-border/50">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-lg text-primary-foreground font-bold">{agent.name}</CardTitle>
-        <Badge 
-          variant={isConnected ? "default" : "destructive"}
-          className={isConnected ? "bg-primary/10 text-emerald-400 hover:bg-primary/20 hover:text-emerald-400 border-none" : ""}
-        >
-          {isConnected ? <Wifi className="mr-1 h-3 w-3" /> : <WifiOff className="mr-1 h-3 w-3" />}
-          {agent.status}
-        </Badge>
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-center text-sm text-muted-foreground mb-4">
-          <User className="mr-1 h-4 w-4" />
-          Instance: <span className="ml-1 font-mono text-primary-foreground">{agent.instanceName}</span>
-        </div>
-        <div className="flex gap-2 mt-4">
-          <Button asChild variant="outline" className="flex-1">
-            <Link href={`/dashboard/agents/${agent.id}`}>
-              <Settings className="mr-2 h-4 w-4" /> Configurer
-            </Link>
-          </Button>
-          <Button variant="outline" size="icon" className="text-emerald-400 border-primary/20 hover:bg-primary/10">
-             <Link href={`/dashboard/agents/${agent.id}`}>
-                <Wifi className="h-4 w-4" />
-             </Link>
-          </Button>
-           <DeleteAgentModal agent={agent} />
-        </div>
-      </CardContent>
-    </Card>
+    <li className={cn(panel, "flex min-w-0 flex-col")}>
+      <Pill tone={state.tone}>{state.label}</Pill>
+      <h2 className="mt-4 break-words font-display text-xl font-bold tracking-tight text-white">{agent.name}</h2>
+      <p className="truncate text-zinc-400">{agent.businessName}</p>
+      <p className="mt-3 text-[15px] text-zinc-300">{audience(agent)}</p>
+      <div className="mt-6 flex gap-2 pt-1">
+        <Link href={`/dashboard/agents/${agent.id}`} className={cn(agent.status === "CONNECTED" ? button.quiet : button.primary, "flex-1")}>{agent.status === "CONNECTED" ? "Configurer" : "Reconnecter"}</Link>
+        <DeleteAgentModal agent={agent} />
+      </div>
+    </li>
   );
 }

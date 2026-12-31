@@ -1,54 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AgentCard } from "@/components/agents/agent-card";
-import { Agent } from "@/types/agent";
+import { useEffect } from "react";
 import { AddAgentModal } from "@/components/agents/add-agent-modal";
-import { AgentService } from "@/services/agent.service";
-import { toast } from "sonner"; 
+import { AgentCard } from "@/components/agents/agent-card";
+import { Empty, Loading, PageHeader } from "@/components/dashboard/ui";
 import { useAgentStore } from "@/store/useAgenteStore";
 
 export default function AgentsPage() {
-
-  const { agents, loading, fetchAgents, deleteAgent } = useAgentStore();
-  
-
- useEffect(() => {
-    fetchAgents();
-  }, [fetchAgents]);
+  const { agents, loading, fetchAgents } = useAgentStore();
+  useEffect(() => { fetchAgents(); }, [fetchAgents]);
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl text-emerald-400 font-bold tracking-tight">Mes Agents</h1>
-          <p className="text-muted-foreground">
-            Gérez vos assistants WhatsApp et leurs configurations.
-          </p>
-        </div>
-        {/* On passe fetchAgents pour rafraîchir la liste après création */}
-        <AddAgentModal  onSuccess={fetchAgents}/>
-      </div>
-
-      {loading ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-[200px] bg-zinc-900/50 animate-pulse rounded-xl" />
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {agents.length > 0 ? (
-            agents.map((agent) => (
-              <AgentCard key={agent.id} agent={agent} />
-            ))
-          ) : (
-            <div className="col-span-full py-20 text-center border-2 border-dashed border-zinc-800 rounded-xl">
-              <p className="text-zinc-500">Aucun agent configuré pour le moment.</p>
-            </div>
-          )}
-        </div>
-      )}
+    <div className="space-y-8 pb-10">
+      <PageHeader title="Agents" intro="Un agent par numéro WhatsApp."><AddAgentModal onSuccess={fetchAgents} /></PageHeader>
+      {loading ? <Loading label="Chargement des agents" /> : agents.length ? (
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{agents.map((a) => <AgentCard key={a.id} agent={a} />)}</ul>
+      ) : <Empty title="Aucun agent pour le moment">Créez votre premier agent, puis reliez-le à WhatsApp.</Empty>}
     </div>
   );
 }

@@ -11,10 +11,9 @@ import {
 import { Button } from "../ui/button";
 import { Trash } from "lucide-react";
 import { Agent } from "@/types/agent";
-import { AgentService } from "@/services/agent.service";
+import { button } from "@/components/dashboard/ui";
+import { cn } from "@/lib/utils";
 import { useState } from "react";
-import { set } from "zod";
-import { toast } from "sonner";
 import { useAgentStore } from "@/store/useAgenteStore";
 interface AgentCardProps {
   agent: Agent;
@@ -28,16 +27,14 @@ export const DeleteAgentModal = ({ agent  }: AgentCardProps ) => {
     return (
         <Dialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
             <DialogTrigger asChild>
-               <Button variant="destructive" size="icon" className="text-[#ed0514] border-primary/20 hover:bg-[#ed0514] hover:text-white">
-              <Trash className="h-4 w-4 color-red" />
-          </Button>
+               <button type="button" aria-label={`Supprimer ${agent.name}`} className={cn(button.danger, "w-11 px-0")}><Trash className="size-4" aria-hidden="true" /></button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px] bg-[#12201a] border-zinc-800 text-white">
                 <DialogHeader>
-                    <DialogTitle>Êtes-vous absolument sûr ?</DialogTitle>
+                    <DialogTitle>Supprimer {agent.name} ?</DialogTitle>
                     <DialogDescription>
-                        Cette action est irréversible. Elle supprimera définitivement
-                        votre agent et vos données.
+                        Cette action est définitive. L&apos;agent, ses prestations et ses réservations passées
+                        seront supprimés. Vos produits et vos commandes restent.
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter showCloseButton={false}>

@@ -31,7 +31,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         </main>
       </div>
-      <Toaster />
+      <Toaster position="top-center" />
     </div>
   );
 }
