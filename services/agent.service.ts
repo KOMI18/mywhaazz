@@ -27,7 +27,7 @@ export const AgentService = {
   },
 
   /** Propose un texte à partir d'une demande écrite ou vocale. N'enregistre rien. */
-  helpWrite: async ({ audio, ...fields }: { kind: "goal" | "instructions"; request: string; audio?: Blob; current?: string | null; businessName?: string; domain?: string }): Promise<{ text: string }> => {
+  helpWrite: async ({ audio, ...fields }: { kind: "goal" | "instructions" | "product"; request: string; audio?: Blob; current?: string | null; businessName?: string; domain?: string; product?: string }): Promise<{ text: string }> => {
     const form = new FormData();
     Object.entries(fields).forEach(([key, value]) => form.append(key, value ?? ""));
     if (audio) form.append("audio", audio, "demande");

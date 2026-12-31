@@ -15,6 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { WriteHelp } from "@/components/agents/write-help";
 import { button } from "@/components/dashboard/ui";
 import {
   Form,
@@ -187,14 +188,15 @@ export function AddProductModal({ onCreated }: { onCreated?: () => void }) {
               name="visualDescription"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description visuelle (pour l'agent)</FormLabel>
+                  <FormLabel>Description (pour l&apos;agent)</FormLabel>
                   <FormControl>
                     <Textarea 
                       className="bg-[#0a1511] border-zinc-800 min-h-[80px] text-white" 
-                      placeholder="Couleurs, matériaux, style..." 
+                      placeholder="Couleurs, matière, tailles, usage…" 
                       {...field} 
                     />
                   </FormControl>
+                  <WriteHelp kind="product" context={() => ({ product: form.getValues("name"), current: field.value })} onApply={(text) => form.setValue("visualDescription", text, { shouldValidate: true })} />
                   <FormMessage />
                 </FormItem>
               )}

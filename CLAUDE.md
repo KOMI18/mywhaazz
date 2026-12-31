@@ -13,7 +13,7 @@ Whaazz donne aux commerçants du Cameroun un agent IA qui répond à leurs clien
 
 ## Commandes
 ```bash
-npm ci
+pnpm install --frozen-lockfile   # pas npm : package-lock.json est ancien et ne correspond plus
 npx tsc --noEmit
 npx eslint app components services lib   # il reste d'anciennes erreurs : n'en ajoute pas
 NEXT_PUBLIC_API_URL=http://localhost:3001/api npx next build
@@ -25,6 +25,7 @@ Variables : `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`.
 - `app/payer/[token]` : page ouverte par le client du commerçant pour payer sa commande. Sans compte, non indexée, sans donnée personnelle.
 - Espace commerçant : `app/dashboard/*`. Menu dans `components/layouts/menu-items`, accès par activité dans `proxy.ts` (garder les deux cohérents).
 - Éléments communs de l'espace : `components/dashboard/ui.tsx`. Site public : `components/site/*`. Couleurs dans `app/globals.css`.
+- `components/agents/write-help.tsx` : aide IA au texte ou à la voix, pour le rôle et les consignes de l'agent et pour la description des produits.
 - Appels à l'API : `lib/api.ts` et `services/*`. Montrer l'erreur avec `apiErrorMessage`.
 - `lib/plans.ts` recopie les prix et limites de `src/utils/plans.ts` côté API : garder les deux identiques.
 - Vérifier chaque écran sur téléphone (390 px) et sur ordinateur, au clavier, avec les états vide, chargement et erreur.

@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { Loader2, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { WriteHelp } from "@/components/agents/write-help";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { apiErrorMessage } from "@/lib/api";
 import { ProductService } from "@/services/produit.service";
 import { Product } from "@/types/product";
@@ -14,6 +16,7 @@ import { Product } from "@/types/product";
 export function ProductActions({ product, onChanged }: { product: Product; onChanged: () => void }) {
   const [mode, setMode] = useState<"edit" | "delete" | null>(null);
   const [loading, setLoading] = useState(false);
+  const [description, setDescription] = useState("");
 
   const run = async (action: () => Promise<unknown>, success: string) => {
     setLoading(true);
@@ -39,6 +42,7 @@ export function ProductActions({ product, onChanged }: { product: Product; onCha
           category: String(form.get("category")),
           price: Number(form.get("price")),
           stock: Number(form.get("stock")),
+          visualDescription: description.trim(),
         }),
       "Produit mis à jour."
     );
@@ -53,7 +57,7 @@ export function ProductActions({ product, onChanged }: { product: Product; onCha
 
   return (
     <>
-      <Button variant="ghost" size="icon" aria-label={`Modifier ${product.name}`} onClick={() => setMode("edit")} className="text-zinc-500 hover:text-white">
+      <Button variant="ghost" size="icon" aria-label={`Modifier ${product.name}`} onClick={() => { setDescription(product.visualDescription ?? ""); setMode("edit"); }} className="text-zinc-500 hover:text-white">
         <Pencil className="h-4 w-4" />
       </Button>
       <Button variant="ghost" size="icon" aria-label={`Supprimer ${product.name}`} onClick={() => setMode("delete")} className="text-zinc-500 hover:text-red-400">
@@ -61,7 +65,7 @@ export function ProductActions({ product, onChanged }: { product: Product; onCha
       </Button>
 
       <Dialog open={mode !== null} onOpenChange={(open) => !open && setMode(null)}>
-        <DialogContent className="sm:max-w-[425px] bg-[#12201a] border-zinc-800 text-white">
+        <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto bg-[#12201a] border-zinc-800 text-white">
           <DialogHeader>
             <DialogTitle>{mode === "delete" ? "Supprimer ce produit ?" : "Modifier le produit"}</DialogTitle>
             <DialogDescription className="text-zinc-500">
@@ -94,6 +98,11 @@ export function ProductActions({ product, onChanged }: { product: Product; onCha
                   />
                 </div>
               ))}
+              <div>
+                <Label htmlFor="product-description" className="mb-1.5">Description (pour l&apos;agent)</Label>
+                <Textarea id="product-description" rows={4} value={description} onChange={(e) => setDescription(e.target.value)} className="bg-[#0a1511] border-zinc-800 text-white" />
+                <WriteHelp kind="product" context={() => ({ product: product.name, current: description })} onApply={setDescription} />
+              </div>
               <Button type="submit" disabled={loading} className="w-full bg-[#1a9465] hover:bg-[#17805a] text-white">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enregistrer"}
               </Button>

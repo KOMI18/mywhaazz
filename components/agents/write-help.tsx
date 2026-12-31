@@ -18,10 +18,16 @@ const themes = {
   },
 };
 
+const kinds = {
+  goal: { rows: 4, open: "M'aider à rédiger", example: "Ex. : je vends des livres, il doit donner les prix et prendre les commandes" },
+  instructions: { rows: 9, open: "M'aider à rédiger", example: "Ex. : il doit être poli, demander le quartier, et ne jamais faire de remise" },
+  product: { rows: 5, open: "Décrire à la voix", example: "Ex. : robe longue en pagne, bleu et jaune, tailles M à XL, manches courtes" },
+};
+
 type Props = {
-  kind: "goal" | "instructions";
+  kind: keyof typeof kinds;
   /** Lu au moment de la demande, pour compléter le texte déjà saisi. */
-  context: () => { current?: string | null; businessName?: string; domain?: string };
+  context: () => { current?: string | null; businessName?: string; domain?: string; product?: string };
   onApply: (text: string) => void;
   theme?: keyof typeof themes;
 };
@@ -58,8 +64,8 @@ export function WriteHelp({ kind, context, onApply, theme = "dark" }: Props) {
     setBusy(true);
     setError(null);
     try {
-      const { current, businessName, domain } = context();
-      const { text } = await AgentService.helpWrite({ kind, request, audio, current, businessName, domain });
+      const { current, businessName, domain, product } = context();
+      const { text } = await AgentService.helpWrite({ kind, request, audio, current, businessName, domain, product });
       if (mounted.current) setProposal(text);
     } catch (e) {
       if (mounted.current) setError(apiErrorMessage(e, "La demande n'est pas partie. Vérifiez votre connexion."));
@@ -97,7 +103,7 @@ export function WriteHelp({ kind, context, onApply, theme = "dark" }: Props) {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className={cn("mt-1 inline-flex min-h-11 items-center gap-2 rounded text-[15px] font-semibold outline-none focus-visible:ring-2", t.ring, t.link)}>
-        <Sparkles className="size-4" aria-hidden="true" /> M&apos;aider à rédiger
+        {kind === "product" ? <Mic className="size-4" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />} {kinds[kind].open}
       </button>
     );
   }
@@ -109,7 +115,7 @@ export function WriteHelp({ kind, context, onApply, theme = "dark" }: Props) {
         <>
           <label className="block">
             <span className="mb-1.5 block font-semibold">Proposition, à relire et corriger</span>
-            <textarea autoFocus rows={kind === "goal" ? 4 : 9} value={proposal} onChange={(e) => setProposal(e.target.value)} className={input} />
+            <textarea autoFocus rows={kinds[kind].rows} value={proposal} onChange={(e) => setProposal(e.target.value)} className={input} />
           </label>
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={!proposal.trim()} onClick={() => { onApply(proposal.trim()); close(); }} className={cn(btn, t.main)}>Utiliser ce texte</button>
@@ -124,7 +130,7 @@ export function WriteHelp({ kind, context, onApply, theme = "dark" }: Props) {
             <span className={cn("mb-2 block text-[15px]", t.soft)}>Écrivez, ou parlez jusqu&apos;à 2 minutes. Votre texte actuel sera complété.</span>
             <textarea
               autoFocus rows={3} maxLength={3000} value={request} disabled={busy || recording} onChange={(e) => setRequest(e.target.value)} className={input}
-              placeholder={kind === "goal" ? "Ex. : je vends des livres, il doit donner les prix et prendre les commandes" : "Ex. : il doit être poli, demander le quartier, et ne jamais faire de remise"}
+              placeholder={kinds[kind].example}
             />
           </label>
           <div className="flex flex-wrap items-center gap-2">
@@ -146,7 +152,7 @@ export function WriteHelp({ kind, context, onApply, theme = "dark" }: Props) {
           </p>
         </>
       )}
-      {error && <p role="alert" className={cn("text-[15px] font-medium", t.error)}>{error}</p>}
+      {error && <p ref={(node) => node?.scrollIntoView({ block: "nearest" })} role="alert" className={cn("text-[15px] font-medium", t.error)}>{error}</p>}
     </div>
   );
 }
