@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { Wax } from "./wax";
@@ -69,10 +70,11 @@ export function SiteFooter() {
         <div className="flex flex-col gap-6 border-t border-paper/20 py-8 text-sm text-paper/80 md:flex-row md:items-start md:justify-between">
           <div className="space-y-3">
             <Logo inverted />
+            <a href={`mailto:${CONTACT_EMAIL}`} className="block w-fit rounded hover:text-paper hover:underline">{CONTACT_EMAIL}</a>
             <p className="max-w-sm">Whaazz est un service indépendant, sans lien avec WhatsApp ni Meta.</p>
           </div>
           <nav aria-label="Pied de page" className="grid grid-cols-2 gap-x-10 gap-y-3">
-            {[...links, { href: "/auth/login", label: "Connexion" }, { href: "/auth/register", label: "Créer un compte" }].map((l) => (
+            {[...links, { href: "/auth/login", label: "Connexion" }, { href: "/auth/register", label: "Créer un compte" }, { href: "/mentions-legales", label: "Mentions légales" }, { href: "/confidentialite", label: "Confidentialité" }].map((l) => (
               <Link key={l.href} href={l.href} className="rounded hover:text-paper hover:underline">{l.label}</Link>
             ))}
           </nav>

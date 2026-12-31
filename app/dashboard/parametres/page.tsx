@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Busy, button, Choices, Empty, field, Labeled, Loading, PageHeader, Pill, Section } from "@/components/dashboard/ui";
+import { PayForm, PendingPayment } from "@/components/dashboard/pay-plan";
 import { apiErrorMessage } from "@/lib/api";
 import { formatMoney } from "@/lib/dashboard";
-import { agentsLabel, planById, PlanId, PLANS } from "@/lib/plans";
+import { agentsLabel, Plan, planById, PlanId, PLANS } from "@/lib/plans";
 import { cn } from "@/lib/utils";
-import { Account, AccountService } from "@/services/account.service";
+import { Account, AccountService, Payment } from "@/services/account.service";
 import { useUserAuthStore } from "@/store/userAuthStore";
 
 const ACTIVITIES = [
@@ -90,21 +91,18 @@ function Password() {
   );
 }
 
+const formatDate = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const PAYMENT_STATUS = { PENDING: { label: "En attente", tone: "wait" }, SUCCESS: { label: "Payé", tone: "good" }, FAILED: { label: "Non abouti", tone: "bad" } } as const;
+
 function Offer({ account, onChanged }: { account: Account; onChanged: () => void }) {
-  const [busy, setBusy] = useState<PlanId | null>(null);
+  const [paying, setPaying] = useState<PlanId | null>(null);
+  const [started, setStarted] = useState<Payment | null>(null);
   const plan = planById(account.plan);
-  const request = async (id: PlanId) => {
-    setBusy(id);
-    try {
-      await AccountService.requestPlan(id);
-      toast.success("Demande envoyée. Nous vous écrivons par email pour le paiement.");
-      onChanged();
-    } catch (err) {
-      toast.error(apiErrorMessage(err, "Impossible d'envoyer la demande."));
-    }
-    setBusy(null);
-  };
-  const until = account.planUntil && new Date(account.planUntil).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const until = account.planUntil && formatDate(account.planUntil);
+  const pending = started ?? account.payments.find((p) => p.status === "PENDING");
+  const done = useCallback(() => { setStarted(null); onChanged(); }, [onChanged]);
+  // Même règle que l'API : renouveler son offre ou en prendre une plus grande
+  const canBuy = (p: Plan) => p.price > plan.price || (p.id === plan.id && Boolean(until));
   return (
     <Section title={`Offre ${plan.name}`} intro={until ? `Payée jusqu'au ${until}.` : undefined}>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -112,6 +110,7 @@ function Offer({ account, onChanged }: { account: Account; onChanged: () => void
         <Meter label="Agents" used={account.usage.agents} max={account.limits.agents} />
       </div>
       {account.usage.contacts >= account.limits.contacts && <p role="alert" className="mt-5 rounded-xl bg-[#c0392b]/25 px-4 py-3 text-[#ffd5ce]">Limite atteinte : vos agents ne répondent plus aux nouveaux clients jusqu&apos;au mois prochain.</p>}
+      {pending && <PendingPayment payment={pending} onDone={done} />}
       <ul className="mt-6 divide-y divide-white/10 border-t border-white/10">
         {PLANS.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
@@ -121,10 +120,29 @@ function Offer({ account, onChanged }: { account: Account; onChanged: () => void
             </div>
             <p className="font-semibold tabular-nums text-white">{p.price ? `${formatMoney(p.price)} / mois` : "Gratuit"}</p>
             <div className="flex w-full sm:w-40 sm:justify-end">
-              {p.id === account.plan && !until ? <Pill tone="good">Offre actuelle</Pill>
-                : p.id === account.planRequested ? <Pill tone="wait">Demande envoyée</Pill>
-                : p.price > 0 && <button type="button" disabled={busy !== null} onClick={() => request(p.id)} className={cn(button.quiet, "w-full sm:w-auto")}>{busy === p.id && <Busy />} {p.id === account.plan ? "Renouveler" : "Demander"}</button>}
+              {canBuy(p)
+                ? paying !== p.id && <button type="button" disabled={Boolean(pending)} onClick={() => setPaying(p.id)} className={cn(button.quiet, "w-full sm:w-auto")}>{p.id === plan.id ? "Renouveler" : "Choisir"}</button>
+                : p.id === plan.id && <Pill tone="good">Offre actuelle</Pill>}
             </div>
+            {paying === p.id && !pending && <PayForm plan={p} onCancel={() => setPaying(null)} onStarted={(payment) => { setPaying(null); setStarted(payment); }} />}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function Payments({ payments }: { payments: Payment[] }) {
+  return (
+    <Section title="Paiements">
+      <ul className="divide-y divide-white/10">
+        {payments.map((p) => (
+          <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
+            <div>
+              <p className="font-semibold text-white">Offre {planById(p.plan).name}, {formatMoney(p.amount)}</p>
+              <p className="text-[15px] text-zinc-400">{formatDate(p.createdAt)}{p.status === "FAILED" && p.failure && ` : ${p.failure}`}</p>
+            </div>
+            <Pill tone={PAYMENT_STATUS[p.status].tone}>{PAYMENT_STATUS[p.status].label}</Pill>
           </li>
         ))}
       </ul>
@@ -141,7 +159,7 @@ export default function SettingsPage() {
   return (
     <div className="max-w-4xl space-y-6 pb-10">
       <PageHeader title="Paramètres" />
-      {account ? <><Offer account={account} onChanged={load} /><Profile account={account} onSaved={load} /><Password /></>
+      {account ? <><Offer account={account} onChanged={load} />{account.payments.length > 0 && <Payments payments={account.payments} />}<Profile account={account} onSaved={load} /><Password /></>
         : failed ? <Empty title="Impossible de charger votre compte">Actualisez la page dans un instant.</Empty>
         : <Loading label="Chargement des paramètres" />}
     </div>
