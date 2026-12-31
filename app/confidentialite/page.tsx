@@ -26,7 +26,7 @@ export default function ConfidentialitePage() {
         { title: "Prestataires", body: <>
           <p>Certaines données passent par des prestataires, uniquement pour faire fonctionner le service :</p>
           <ul>
-            <li>Anthropic et OpenAI, pour comprendre les messages et rédiger les réponses ;</li>
+            <li>Google (Gemini), pour comprendre les messages, les photos et les vocaux, et rédiger les réponses ;</li>
             <li>Genuka Pay, pour les paiements Mobile Money ;</li>
             <li>Cloudflare et Vercel, pour l&apos;hébergement du site et des photos ;</li>
             <li>Resend, pour l&apos;envoi des emails.</li>
