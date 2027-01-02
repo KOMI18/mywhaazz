@@ -89,6 +89,8 @@ export default function AdminPage() {
               ["Agents en ligne", `${formatNumber(stats.agents.connected)} sur ${formatNumber(stats.agents.total)}`],
               ["Clients servis ce mois", formatNumber(stats.contactsThisMonth)],
               ["Revenus depuis le début", formatMoney(stats.revenue.total)],
+              ["Offres finies sous 7 jours", formatNumber(stats.expiring)],
+              ["Comptes suspendus", formatNumber(stats.suspended)],
               ["Dû aux commerçants", formatMoney(stats.owed)],
               ["Retraits en cours", stats.payoutsOpen.count ? `${formatMoney(stats.payoutsOpen.amount)} (${stats.payoutsOpen.count})` : "Aucun"],
             ].map(([label, value]) => <div key={label} className="flex flex-wrap justify-between gap-x-4 py-3 first:pt-0 last:pb-0"><dt className="text-zinc-400">{label}</dt><dd className="font-semibold tabular-nums text-white">{value}</dd></div>)}

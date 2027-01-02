@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { Actions } from "@/components/admin/actions";
+import { CustomerList } from "@/components/admin/customer-list";
 import { formatDay, lastSeen } from "@/components/admin/format";
 import { Stat } from "@/components/admin/stat";
 import { Empty, focusRing, Loading, PageHeader, Pill, Section, Tone } from "@/components/dashboard/ui";
@@ -27,10 +29,11 @@ type Event = { key: string; at: string; title: string; detail?: string; status?:
 const timeline = (u: AdminUser): Event[] => [
   { key: "inscription", at: u.createdAt, title: "Inscription" },
   ...u.agents.map((a) => ({ key: `a${a.id}`, at: a.createdAt, title: `Agent créé : ${a.name}`, detail: a.businessName })),
-  ...u.payments.map((p) => ({ key: `p${p.id}`, at: p.createdAt, title: `Paiement de l'offre ${planById(p.plan).name}`, detail: [formatMoney(p.amount), formatPhone(p.phone), p.failure].filter(Boolean).join(", "), status: p.status })),
+  ...u.adminActions.map((a) => ({ key: `x${a.id}`, at: a.createdAt, title: a.title, detail: [a.detail, `par ${a.admin}`].filter(Boolean).join(", ") })),
+  ...u.payments.map((p) => ({ key: `p${p.id}`, at: p.createdAt, title: `Paiement de l'offre ${planById(p.plan).name}`, detail: [`${p.months} mois`, formatMoney(p.amount), formatPhone(p.phone), p.failure].filter(Boolean).join(", "), status: p.status })),
   ...u.payouts.map((p) => ({ key: `r${p.id}`, at: p.createdAt, title: "Retrait demandé", detail: [formatMoney(p.amount), OPERATORS.find((o) => o.value === p.operator)?.label, p.failure].filter(Boolean).join(", "), status: p.status })),
-  ...u.orders.map((o) => ({ key: `o${o.id}`, at: o.createdAt, title: `Commande n° ${o.id}`, detail: `${formatMoney(o.totalAmount)}${o.paidOnlineAt ? ", payée par lien" : ""}`, status: o.status })),
-  ...u.bookings.map((b) => ({ key: `b${b.id}`, at: b.createdAt, title: `Rendez-vous : ${b.title}`, status: b.status })),
+  ...u.orders.map((o) => ({ key: `o${o.id}`, at: o.createdAt, title: `Commande n° ${o.id}`, detail: [formatMoney(o.totalAmount), o.paidOnlineAt && "payée par lien", o.customer_name, o.customerPhone && formatPhone(o.customerPhone), o.location].filter(Boolean).join(", "), status: o.status })),
+  ...u.bookings.map((b) => ({ key: `b${b.id}`, at: b.createdAt, title: `Rendez-vous : ${b.title}`, detail: `prévu le ${formatDay(b.startDate)}, ${b.customerName}, ${formatPhone(b.customerPhone)}`, status: b.status })),
 ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50);
 
 const monthName = (month: string) => new Date(`${month}-15T12:00:00`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
@@ -48,9 +51,10 @@ export default function AdminUserPage({ params }: { params: Promise<{ userId: st
   const { userId } = use(params);
   const [user, setUser] = useState<AdminUser | null>(null);
   const [error, setError] = useState("");
-  useEffect(() => {
+  const load = useCallback(() => {
     AdminService.user(userId).then(setUser).catch((e) => setError(apiErrorMessage(e, "Actualisez la page dans un instant.")));
   }, [userId]);
+  useEffect(load, [load]);
 
   const back = <Link href="/dashboard/admin" className={cn("inline-flex items-center gap-2 rounded-lg py-1 text-[15px] font-medium text-zinc-400 hover:text-white", focusRing)}><ArrowLeft className="size-4" aria-hidden="true" /> Administration</Link>;
   if (error) return <div className="space-y-6">{back}<Empty title="Impossible d'afficher ce commerçant">{error}</Empty></div>;
@@ -62,6 +66,8 @@ export default function AdminUserPage({ params }: { params: Promise<{ userId: st
       <PageHeader title={user.name || user.email} intro={<><a href={`mailto:${user.email}`} className="break-all underline underline-offset-4 hover:text-white">{user.email}</a>. Inscrit le {formatDay(user.createdAt)}.</>}>
         <Pill tone={user.plan === "DECOUVERTE" ? "info" : "good"}>{planById(user.plan).name}{user.planUntil ? ` jusqu'au ${formatDay(user.planUntil)}` : ""}</Pill>
       </PageHeader>
+      {user.suspendedAt && <p role="status" className="rounded-xl bg-[#c0392b]/25 px-4 py-3 text-[#ffd5ce]">Compte suspendu depuis le {formatDay(user.suspendedAt)}. Motif : {user.suspendedReason}</p>}
+      <Actions user={user} onChanged={load} />
 
       <dl className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Clients servis ce mois" value={`${formatNumber(user.contacts)} / ${formatNumber(user.limits.contacts)}`} />
@@ -71,7 +77,7 @@ export default function AdminUserPage({ params }: { params: Promise<{ userId: st
       </dl>
 
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
-        <Section title="Activité" intro="Les 50 dernières actions. Les noms, numéros et messages des clients ne sont pas affichés.">
+        <div className="min-w-0 space-y-6"><CustomerList userId={user.id} /><Section title="Activité" intro="Les 50 dernières actions.">
           <ol className="divide-y divide-white/10">
             {timeline(user).map((e) => (
               <li key={e.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
@@ -83,7 +89,7 @@ export default function AdminUserPage({ params }: { params: Promise<{ userId: st
               </li>
             ))}
           </ol>
-        </Section>
+        </Section></div>
         <div className="space-y-6">
           <Section title="Utilisation">
             <Rows rows={[

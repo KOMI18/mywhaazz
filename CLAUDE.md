@@ -24,10 +24,10 @@ Variables : `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`.
 - Pages publiques : `app/page.tsx`, `tarifs`, `vendre-sur-whatsapp`, `reservation-whatsapp`, `confidentialite`, `mentions-legales`. Toute nouvelle page publique va dans `app/sitemap.ts`.
 - `app/payer/[token]` : page ouverte par le client du commerçant pour payer sa commande. Sans compte, non indexée, sans donnée personnelle.
 - Espace commerçant : `app/dashboard/*`. Menu dans `components/layouts/menu-items`, accès par activité dans `proxy.ts` (garder les deux cohérents).
-- `app/dashboard/admin` : administration (statistiques, liste et fiche des commerçants), lecture seule. Le menu s'affiche si la connexion renvoie `admin: true` ; c'est l'API qui protège les données.
+- `app/dashboard/admin` : administration (statistiques, commerçants, leurs clients, suspension, offre, note). Le menu s'affiche si la connexion renvoie `admin: true` ; c'est l'API qui protège les données.
 - Éléments communs de l'espace : `components/dashboard/ui.tsx`. Site public : `components/site/*`. Couleurs dans `app/globals.css`.
 - `components/agents/write-help.tsx` : aide IA au texte ou à la voix, pour le rôle et les consignes de l'agent et pour la description des produits.
 - Appels à l'API : `lib/api.ts` et `services/*`. Montrer l'erreur avec `apiErrorMessage`.
-- `lib/plans.ts` recopie les prix et limites de `src/utils/plans.ts` côté API : garder les deux identiques.
+- `lib/plans.ts` recopie les prix, limites, durées et remises de `src/utils/plans.ts` côté API : garder les deux identiques.
 - Vérifier chaque écran sur téléphone (390 px) et sur ordinateur, au clavier, avec les états vide, chargement et erreur.
 - Ne pas promettre sur le site ce que l'application ne fait pas. Si le paiement change, relire la FAQ, les tarifs, la confidentialité et les mentions légales.

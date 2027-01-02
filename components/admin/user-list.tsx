@@ -13,6 +13,8 @@ import { formatDay, lastSeen } from "./format";
 const FILTERS: { value: UserFilter; label: string }[] = [
   { value: "ALL", label: "Tous" },
   { value: "PAYING", label: "Offre payante" },
+  { value: "EXPIRING", label: "Finit sous 7 jours" },
+  { value: "SUSPENDED", label: "Suspendus" },
   { value: "NO_AGENT", label: "Sans agent" },
   { value: "OFFLINE", label: "Agent hors ligne" },
   { value: "INACTIVE", label: "Sans visite depuis 14 jours" },
@@ -59,7 +61,7 @@ export function UserList() {
                   </span>
                   <span className="text-[15px] text-zinc-400"><span className="block text-zinc-200">{lastSeen(u.lastSeenAt)}</span>Inscrit le {formatDay(u.createdAt)}</span>
                   <span className="text-[15px] text-zinc-400"><span className="block text-zinc-200">{u.agents ? `${u.connected} agent${u.connected > 1 ? "s" : ""} en ligne sur ${u.agents}` : "Aucun agent"}</span>{count(u.contacts, "client", "clients")} ce mois, {count(u.orders, "commande", "commandes")}</span>
-                  <span className="md:w-28 md:text-right"><Pill tone={u.plan === "DECOUVERTE" ? "info" : "good"}>{planById(u.plan).name}</Pill></span>
+                  <span className="md:w-28 md:text-right">{u.suspendedAt ? <Pill tone="bad">Suspendu</Pill> : <Pill tone={u.plan === "DECOUVERTE" ? "info" : "good"}>{planById(u.plan).name}</Pill>}{query.filter === "EXPIRING" && u.planUntil && <span className="mt-1 block text-sm text-zinc-400">{formatDay(u.planUntil)}</span>}</span>
                 </Link>
               </li>
             ))}

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { CtaLink, Faq, faqLd, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { formatNumber } from "@/lib/dashboard";
-import { agentsLabel, PLANS } from "@/lib/plans";
-import { jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
+import { agentsLabel, DURATIONS, PLANS, planPrice } from "@/lib/plans";
+import { CONTACT_EMAIL, jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const title = "Tarifs : agent IA WhatsApp dès 0 FCFA";
@@ -22,7 +22,8 @@ const faq = [
   { q: "Comment sont comptés les clients ?", a: "Une personne qui écrit à vos agents compte une seule fois dans le mois, quel que soit le nombre de messages échangés. Le compteur repart à zéro le premier du mois." },
   { q: "Que se passe-t-il si j'atteins la limite ?", a: "L'agent continue de répondre aux clients déjà servis ce mois-ci. Il ne répond pas aux nouveaux : leurs messages restent dans votre WhatsApp et vous pouvez leur répondre vous-même, ou passer à l'offre supérieure." },
   { q: "Comment changer d'offre ?", a: "Dans votre espace, ouvrez Paramètres, choisissez une offre et payez avec MTN Mobile Money ou Orange Money. Elle est activée dès que le paiement est validé sur votre téléphone." },
-  { q: "Suis-je engagé ?", a: "Non. Une offre se paie pour un mois et n'est pas renouvelée automatiquement. Si vous ne la renouvelez pas, votre compte repasse à l'offre Découverte et vous gardez vos données." },
+  { q: "Et si je change d'offre avant la fin ?", a: "Vous ne perdez rien : la valeur du temps qui reste est convertie en jours sur votre nouvelle offre, en plus de la durée que vous payez." },
+  { q: "Suis-je engagé ?", a: "Non. Une offre se paie d'avance pour 1, 3, 6 ou 12 mois et n'est pas renouvelée automatiquement. Si vous ne la renouvelez pas, votre compte repasse à l'offre Découverte et vous gardez vos données." },
   { q: "Whaazz prend-il une commission sur mes ventes ?", a: "Non. Si le client paie sur votre numéro Mobile Money, vous recevez tout directement. S'il utilise le lien de paiement, seuls les frais de notre partenaire Genuka Pay sont déduits, environ 3 % + 25 FCFA." },
 ];
 
@@ -67,6 +68,27 @@ export default function TarifsPage() {
             })}
           </ul>
           <p className="mt-6 text-soft">L&apos;inscription est gratuite. Vous choisissez une offre payante quand vous en avez besoin, depuis votre espace.</p>
+          <h2 className={cn(h2, "mt-16")}>Payez d&apos;avance, économisez</h2>
+          <p className="mt-4 max-w-[56ch] text-lg text-soft">Plus la durée est longue, moins le mois coûte cher.</p>
+          <div className="mt-8 overflow-x-auto rounded-[24px] border border-line bg-white" tabIndex={0} role="region" aria-label="Prix selon la durée">
+            <table className="w-full min-w-[34rem] text-left tabular-nums">
+              <thead>
+                <tr className="border-b border-line">
+                  <th scope="col" className="px-5 py-4 font-semibold">Total en FCFA</th>
+                  {DURATIONS.map((d) => <th key={d.months} scope="col" className="px-5 py-4 font-semibold">{d.months} mois{d.discount > 0 && <span className="block text-sm text-leaf">{d.discount} % de remise</span>}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {PLANS.filter((p) => p.price > 0).map((p) => (
+                  <tr key={p.id} className="border-b border-line last:border-0">
+                    <th scope="row" className="px-5 py-4 font-semibold">{p.name}</th>
+                    {DURATIONS.map((d) => <td key={d.months} className="whitespace-nowrap px-5 py-4">{formatNumber(planPrice(p, d))}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 text-soft">Business pour 12 mois dépasse la limite d&apos;un paiement Mobile Money : écrivez-nous à <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">{CONTACT_EMAIL}</a>.</p>
         </section>
         <section className="border-y border-line bg-white">
           <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-2 md:gap-16">

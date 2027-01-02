@@ -23,6 +23,7 @@ export default function ConfidentialitePage() {
         { title: "Données de leurs clients", body: <>
           <p>Quand une personne écrit à un commerçant qui utilise Whaazz, le service traite son numéro, ses messages, ses photos et ses vocaux pour lui répondre. Il enregistre ses échanges avec l&apos;agent, ses commandes et ses rendez-vous.</p>
           <p>Ces données servent au commerçant concerné. Whaazz ne les vend pas.</p>
+          <p>L&apos;équipe Whaazz peut consulter les noms, numéros, lieux de livraison, commandes et rendez-vous, pour aider le commerçant, vérifier les paiements et prévenir les abus.</p>
         </> },
         { title: "Prestataires", body: <>
           <p>Certaines données passent par des prestataires, uniquement pour faire fonctionner le service :</p>
