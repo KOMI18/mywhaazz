@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CtaLink, Faq, faqLd, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { formatNumber } from "@/lib/dashboard";
-import { agentsLabel, DURATIONS, PLANS, planPrice } from "@/lib/plans";
+import { agentsLabel, DURATIONS, MAX_PAYMENT, PLANS, planPrice } from "@/lib/plans";
 import { CONTACT_EMAIL, jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -62,33 +62,26 @@ export default function TarifsPage() {
                     <li>{p.contacts} clients par mois</li>
                     <li>{agentsLabel(p.agents)}</li>
                   </ul>
+                  {p.price > 0 && (
+                    <div className="mb-6">
+                      <p className="font-semibold">Payez d&apos;avance, économisez</p>
+                      <ul className="mt-3 space-y-2 tabular-nums">
+                        {DURATIONS.filter((d) => d.discount > 0).map((d) => (
+                          <li key={d.months} className="flex items-center justify-between gap-2">
+                            <span><span className={cn("block text-sm", main ? "text-paper/80" : "text-soft")}>{d.months} mois</span><span className="whitespace-nowrap font-semibold">{formatNumber(planPrice(p, d))} FCFA</span></span>
+                            <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-sm font-bold", main ? "bg-mango text-forest-deep" : "bg-mint text-forest")}><span className="sr-only">Remise de </span><span aria-hidden="true">-</span>{d.discount} %</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {DURATIONS.some((d) => planPrice(p, d) > MAX_PAYMENT) && <p className="mt-3 text-sm text-soft">12 mois : au-dessus de la limite Mobile Money, <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">écrivez-nous</a>.</p>}
+                    </div>
+                  )}
                   <CtaLink href="/auth/register" tone={main ? "mango" : "line"} className="mt-auto px-4">{p.price ? `Choisir ${p.name}` : "Commencer"}</CtaLink>
                 </li>
               );
             })}
           </ul>
           <p className="mt-6 text-soft">L&apos;inscription est gratuite. Vous choisissez une offre payante quand vous en avez besoin, depuis votre espace.</p>
-          <h2 className={cn(h2, "mt-16")}>Payez d&apos;avance, économisez</h2>
-          <p className="mt-4 max-w-[56ch] text-lg text-soft">Plus la durée est longue, moins le mois coûte cher.</p>
-          <div className="mt-8 overflow-x-auto rounded-[24px] border border-line bg-white" tabIndex={0} role="region" aria-label="Prix selon la durée">
-            <table className="w-full min-w-[34rem] text-left tabular-nums">
-              <thead>
-                <tr className="border-b border-line">
-                  <th scope="col" className="px-5 py-4 font-semibold">Total en FCFA</th>
-                  {DURATIONS.map((d) => <th key={d.months} scope="col" className="px-5 py-4 font-semibold">{d.months} mois{d.discount > 0 && <span className="block text-sm text-leaf">{d.discount} % de remise</span>}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {PLANS.filter((p) => p.price > 0).map((p) => (
-                  <tr key={p.id} className="border-b border-line last:border-0">
-                    <th scope="row" className="px-5 py-4 font-semibold">{p.name}</th>
-                    {DURATIONS.map((d) => <td key={d.months} className="whitespace-nowrap px-5 py-4">{formatNumber(planPrice(p, d))}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-4 text-soft">Business pour 12 mois dépasse la limite d&apos;un paiement Mobile Money : écrivez-nous à <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">{CONTACT_EMAIL}</a>.</p>
         </section>
         <section className="border-y border-line bg-white">
           <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-2 md:gap-16">
