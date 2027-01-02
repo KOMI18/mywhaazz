@@ -11,3 +11,14 @@ export const PLANS: Plan[] = [
 
 export const planById = (id: string) => PLANS.find((p) => p.id === id) ?? PLANS[0];
 export const agentsLabel = (n: number) => `${n} agent${n > 1 ? "s" : ""} WhatsApp`;
+
+/** Durées payables d'avance et remise en %. Mêmes valeurs que l'API (src/utils/plans.ts). */
+export const DURATIONS = [
+  { months: 1, discount: 0 },
+  { months: 3, discount: 10 },
+  { months: 6, discount: 15 },
+  { months: 12, discount: 20 },
+];
+/** Limite d'un paiement Mobile Money chez Genuka Pay, en FCFA. */
+export const MAX_PAYMENT = 500_000;
+export const planPrice = (plan: Plan, { months, discount }: { months: number; discount: number }) => Math.round((plan.price * months * (100 - discount)) / 100);

@@ -15,6 +15,7 @@ export default function ConfidentialitePage() {
       sections={[
         { title: "Données des commerçants", body: <ul>
           <li>Nom, adresse email et mot de passe chiffré, pour ouvrir votre compte.</li>
+          <li>Date d&apos;inscription, jours de visite de votre espace, agents, offre, nombre de clients servis, commandes et rendez-vous, pour suivre le service et vous aider. L&apos;équipe Whaazz peut les consulter.</li>
           <li>Informations de votre entreprise, produits et prestations, pour que l&apos;agent réponde.</li>
           <li>Connexion de votre numéro WhatsApp, pour recevoir et envoyer les messages.</li>
           <li>Numéro qui paie, montant et date, pour suivre vos paiements. Pour un retrait : le numéro qui reçoit et le nom de son titulaire. Votre code secret Mobile Money n&apos;est jamais demandé ni connu de Whaazz.</li>
@@ -22,6 +23,7 @@ export default function ConfidentialitePage() {
         { title: "Données de leurs clients", body: <>
           <p>Quand une personne écrit à un commerçant qui utilise Whaazz, le service traite son numéro, ses messages, ses photos et ses vocaux pour lui répondre. Il enregistre ses échanges avec l&apos;agent, ses commandes et ses rendez-vous.</p>
           <p>Ces données servent au commerçant concerné. Whaazz ne les vend pas.</p>
+          <p>L&apos;équipe Whaazz peut consulter les noms, numéros, lieux de livraison, commandes et rendez-vous, pour aider le commerçant, vérifier les paiements et prévenir les abus.</p>
         </> },
         { title: "Prestataires", body: <>
           <p>Certaines données passent par des prestataires, uniquement pour faire fonctionner le service :</p>

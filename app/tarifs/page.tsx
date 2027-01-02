@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { CtaLink, Faq, faqLd, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { formatNumber } from "@/lib/dashboard";
-import { agentsLabel, PLANS } from "@/lib/plans";
-import { jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
+import { agentsLabel, DURATIONS, MAX_PAYMENT, PLANS, planPrice } from "@/lib/plans";
+import { CONTACT_EMAIL, jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const title = "Tarifs : agent IA WhatsApp dès 0 FCFA";
@@ -22,7 +22,8 @@ const faq = [
   { q: "Comment sont comptés les clients ?", a: "Une personne qui écrit à vos agents compte une seule fois dans le mois, quel que soit le nombre de messages échangés. Le compteur repart à zéro le premier du mois." },
   { q: "Que se passe-t-il si j'atteins la limite ?", a: "L'agent continue de répondre aux clients déjà servis ce mois-ci. Il ne répond pas aux nouveaux : leurs messages restent dans votre WhatsApp et vous pouvez leur répondre vous-même, ou passer à l'offre supérieure." },
   { q: "Comment changer d'offre ?", a: "Dans votre espace, ouvrez Paramètres, choisissez une offre et payez avec MTN Mobile Money ou Orange Money. Elle est activée dès que le paiement est validé sur votre téléphone." },
-  { q: "Suis-je engagé ?", a: "Non. Une offre se paie pour un mois et n'est pas renouvelée automatiquement. Si vous ne la renouvelez pas, votre compte repasse à l'offre Découverte et vous gardez vos données." },
+  { q: "Et si je change d'offre avant la fin ?", a: "Vous ne perdez rien : la valeur du temps qui reste est convertie en jours sur votre nouvelle offre, en plus de la durée que vous payez." },
+  { q: "Suis-je engagé ?", a: "Non. Une offre se paie d'avance pour 1, 3, 6 ou 12 mois et n'est pas renouvelée automatiquement. Si vous ne la renouvelez pas, votre compte repasse à l'offre Découverte et vous gardez vos données." },
   { q: "Whaazz prend-il une commission sur mes ventes ?", a: "Non. Si le client paie sur votre numéro Mobile Money, vous recevez tout directement. S'il utilise le lien de paiement, seuls les frais de notre partenaire Genuka Pay sont déduits, environ 3 % + 25 FCFA." },
 ];
 
@@ -61,6 +62,20 @@ export default function TarifsPage() {
                     <li>{p.contacts} clients par mois</li>
                     <li>{agentsLabel(p.agents)}</li>
                   </ul>
+                  {p.price > 0 && (
+                    <div className="mb-6">
+                      <p className="font-semibold">Payez d&apos;avance, économisez</p>
+                      <ul className="mt-3 space-y-2 tabular-nums">
+                        {DURATIONS.filter((d) => d.discount > 0).map((d) => (
+                          <li key={d.months} className="flex items-center justify-between gap-2">
+                            <span><span className={cn("block text-sm", main ? "text-paper/80" : "text-soft")}>{d.months} mois</span><span className="whitespace-nowrap font-semibold">{formatNumber(planPrice(p, d))} FCFA</span></span>
+                            <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-sm font-bold", main ? "bg-mango text-forest-deep" : "bg-mint text-forest")}><span className="sr-only">Remise de </span><span aria-hidden="true">-</span>{d.discount} %</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {DURATIONS.some((d) => planPrice(p, d) > MAX_PAYMENT) && <p className="mt-3 text-sm text-soft">12 mois : au-dessus de la limite Mobile Money, <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">écrivez-nous</a>.</p>}
+                    </div>
+                  )}
                   <CtaLink href="/auth/register" tone={main ? "mango" : "line"} className="mt-auto px-4">{p.price ? `Choisir ${p.name}` : "Commencer"}</CtaLink>
                 </li>
               );

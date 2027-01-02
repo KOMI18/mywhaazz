@@ -50,7 +50,7 @@ export function Topbar() {
 
               {/* Liens de navigation mobile */}
               <nav className="flex-1 space-y-1 px-3 py-4">
-                {visibleMenuItems(user?.module).map((item) => {
+                {visibleMenuItems(user?.module, user?.admin).map((item) => {
                   const isActive = pathname === item.href;
                   return (
                     <Link

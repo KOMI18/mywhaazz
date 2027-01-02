@@ -16,8 +16,9 @@ export default function MentionsPage() {
         { title: "Éditeur", body: <p>Ce site et le service sont édités par Whaazz. Contact : {mail}.</p> },
         { title: "Hébergement", body: <p>Le site est hébergé par Vercel Inc. (vercel.com). L&apos;API et les données sont hébergées sur un serveur administré par Whaazz.</p> },
         { title: "Offres et paiement", body: <>
-          <p>Une offre payante se règle par Mobile Money, via Genuka Pay, et dure un mois à partir du paiement. Elle n&apos;est pas renouvelée automatiquement.</p>
-          <p>À la fin du mois, sans nouveau paiement, le compte repasse à l&apos;offre Découverte et garde ses données. Pour toute question sur un paiement, écrivez à {mail}.</p>
+          <p>Une offre payante se règle par Mobile Money, via Genuka Pay, et dure le temps payé : 1, 3, 6 ou 12 mois à partir du paiement. Elle n&apos;est pas renouvelée automatiquement.</p>
+          <p>À la fin de cette période, sans nouveau paiement, le compte repasse à l&apos;offre Découverte et garde ses données. Pour toute question sur un paiement, écrivez à {mail}.</p>
+          <p>Whaazz peut suspendre un compte en cas de fraude, d&apos;abus ou d&apos;usage contraire à la loi. Les agents ne répondent alors plus et l&apos;espace n&apos;est plus accessible. Pour contester, écrivez à {mail}.</p>
         </> },
         { title: "Lien de paiement et retraits", body: <>
           <p>Quand un client paie avec le lien, le paiement est encaissé par Genuka Pay sur le compte de Whaazz, pour le commerçant. La somme, frais de Genuka Pay déduits, s&apos;ajoute au solde du commerçant. Whaazz ne prend pas de commission.</p>

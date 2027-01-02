@@ -2,17 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Busy, button, field, Labeled } from "@/components/dashboard/ui";
+import { Busy, button, Choices, field, Labeled } from "@/components/dashboard/ui";
 import { apiErrorMessage } from "@/lib/api";
 import { formatMoney } from "@/lib/dashboard";
 import { formatPhone } from "@/lib/phone";
-import { Plan, planById } from "@/lib/plans";
+import { DURATIONS, MAX_PAYMENT, Plan, planById, planPrice } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { AccountService, Payment } from "@/services/account.service";
 
-/** Saisie du numéro Mobile Money et lancement du paiement. */
+/** Choix de la durée, saisie du numéro Mobile Money et lancement du paiement. */
 export function PayForm({ plan, onStarted, onCancel }: { plan: Plan; onStarted: (payment: Payment) => void; onCancel: () => void }) {
   const [phone, setPhone] = useState("");
+  const [months, setMonths] = useState("1");
+  const offers = DURATIONS.map((d) => ({ ...d, price: planPrice(plan, d) }));
+  const payable = offers.filter((o) => o.price <= MAX_PAYMENT);
+  const chosen = payable.find((o) => String(o.months) === months) ?? payable[0];
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const pay = async (e: React.FormEvent) => {
@@ -20,7 +24,7 @@ export function PayForm({ plan, onStarted, onCancel }: { plan: Plan; onStarted: 
     setBusy(true);
     setError("");
     try {
-      const payment = await AccountService.pay(plan.id, phone);
+      const payment = await AccountService.pay(plan.id, chosen.months, phone);
       if (payment.redirectUrl?.startsWith("https://")) return window.location.assign(payment.redirectUrl);
       onStarted(payment);
     } catch (err) {
@@ -30,15 +34,24 @@ export function PayForm({ plan, onStarted, onCancel }: { plan: Plan; onStarted: 
   };
   return (
     <form onSubmit={pay} className="w-full rounded-xl bg-white/5 p-4">
+      <Choices
+        legend="Durée" name={`duration-${plan.id}`} value={[String(chosen.months)]} onChange={([value]) => setMonths(value)}
+        options={payable.map((o) => ({
+          value: String(o.months), label: `${o.months} mois, ${formatMoney(o.price)}`,
+          detail: o.discount ? `Vous économisez ${formatMoney(plan.price * o.months - o.price)} (${o.discount} %).` : "Sans remise.",
+        }))}
+      />
+      {payable.length < offers.length && <p className="mt-3 text-sm text-zinc-400">Pour 12 mois ({formatMoney(offers[offers.length - 1].price)}), le montant dépasse la limite Mobile Money : écrivez à <a href="mailto:contact@invity.site" className="underline underline-offset-4">contact@invity.site</a>.</p>}
+      <div className="mt-4" />
       <Labeled label="Numéro qui paie" hint="MTN Mobile Money ou Orange Money, au Cameroun.">
         <input required autoFocus type="tel" inputMode="tel" autoComplete="tel" placeholder="6XX XX XX XX" value={phone} aria-invalid={Boolean(error)} onChange={(e) => setPhone(e.target.value)} className={cn(field, "h-12")} />
       </Labeled>
       {error && <p role="alert" className="mt-3 text-[#ffb4a9]">{error}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="submit" disabled={busy} className={button.primary}>{busy && <Busy />} Payer {formatMoney(plan.price)}</button>
+        <button type="submit" disabled={busy} className={button.primary}>{busy && <Busy />} Payer {formatMoney(chosen.price)}</button>
         <button type="button" disabled={busy} onClick={onCancel} className={button.quiet}>Annuler</button>
       </div>
-      <p className="mt-3 text-sm text-zinc-400">Paiement unique pour un mois, sans renouvellement automatique.</p>
+      <p className="mt-3 text-sm text-zinc-400">Paiement unique pour {chosen.months} mois, sans renouvellement automatique. Le temps déjà payé n&apos;est pas perdu.</p>
     </form>
   );
 }

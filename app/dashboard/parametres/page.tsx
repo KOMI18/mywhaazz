@@ -104,7 +104,7 @@ function Offer({ account, onChanged }: { account: Account; onChanged: () => void
   // Même règle que l'API : renouveler son offre ou en prendre une plus grande
   const canBuy = (p: Plan) => p.price > plan.price || (p.id === plan.id && Boolean(until));
   return (
-    <Section title={`Offre ${plan.name}`} intro={until ? `Payée jusqu'au ${until}.` : undefined}>
+    <Section title={`Offre ${plan.name}`} intro={until ? `Active jusqu'au ${until}. Sans renouvellement, le compte repasse ensuite à l'offre Découverte.` : undefined}>
       <div className="grid gap-5 sm:grid-cols-2">
         <Meter label="Clients servis ce mois-ci" used={account.usage.contacts} max={account.limits.contacts} alert />
         <Meter label="Agents" used={account.usage.agents} max={account.limits.agents} />
@@ -139,7 +139,7 @@ function Payments({ payments }: { payments: Payment[] }) {
         {payments.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
             <div>
-              <p className="font-semibold text-white">Offre {planById(p.plan).name}, {formatMoney(p.amount)}</p>
+              <p className="font-semibold text-white">Offre {planById(p.plan).name}, {p.months ?? 1} mois, {formatMoney(p.amount)}</p>
               <p className="text-[15px] text-zinc-400">{formatDate(p.createdAt)}{p.status === "FAILED" && p.failure && ` : ${p.failure}`}</p>
             </div>
             <Pill tone={PAYMENT_STATUS[p.status].tone}>{PAYMENT_STATUS[p.status].label}</Pill>
