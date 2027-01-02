@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { CtaLink, Faq, faqLd, SiteFooter, SiteHeader } from "@/components/site/chrome";
-import { formatNumber } from "@/lib/dashboard";
-import { agentsLabel, DURATIONS, MAX_PAYMENT, PLANS, planPrice } from "@/lib/plans";
-import { CONTACT_EMAIL, jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
-import { cn } from "@/lib/utils";
+import { Faq, faqLd, SiteFooter, SiteHeader } from "@/components/site/chrome";
+import { PlanCards } from "@/components/site/plan-cards";
+import { PLANS } from "@/lib/plans";
+import { jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const title = "Tarifs : agent IA WhatsApp dès 0 FCFA";
 const description = "Commencez gratuitement avec 20 clients par mois, puis choisissez une offre à partir de 15 000 FCFA. Sans engagement, toutes les fonctions incluses.";
@@ -50,37 +49,7 @@ export default function TarifsPage() {
         <section className="mx-auto max-w-6xl px-5 py-14 md:py-20">
           <h1 className="max-w-[16ch] font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.035em] text-balance md:text-6xl">Un prix selon vos clients, pas vos messages</h1>
           <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-soft">Commencez gratuitement. Toutes les offres ont les mêmes fonctions : seuls changent le nombre d&apos;agents et le nombre de clients servis chaque mois.</p>
-          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PLANS.map((p) => {
-              const main = p.id === "COMMERCE";
-              return (
-                <li key={p.id} className={cn("flex flex-col rounded-[24px] p-6", main ? "bg-forest text-paper" : "border border-line bg-white")}>
-                  <h2 className="font-display text-xl font-bold">{p.name}</h2>
-                  <p className={cn("mt-2 lg:min-h-18", main ? "text-paper/80" : "text-soft")}>{p.pitch}</p>
-                  <p className="mt-6 font-display text-4xl font-bold tracking-tight tabular-nums">{formatNumber(p.price)}<span className="ml-1.5 font-sans text-base font-medium tracking-normal">FCFA{p.price > 0 && " / mois"}</span></p>
-                  <ul className={cn("my-6 space-y-2 border-t pt-5 font-semibold", main ? "border-paper/25" : "border-line")}>
-                    <li>{p.contacts} clients par mois</li>
-                    <li>{agentsLabel(p.agents)}</li>
-                  </ul>
-                  {p.price > 0 && (
-                    <div className="mb-6">
-                      <p className="font-semibold">Payez d&apos;avance, économisez</p>
-                      <ul className="mt-3 space-y-2 tabular-nums">
-                        {DURATIONS.filter((d) => d.discount > 0).map((d) => (
-                          <li key={d.months} className="flex items-center justify-between gap-2">
-                            <span><span className={cn("block text-sm", main ? "text-paper/80" : "text-soft")}>{d.months} mois</span><span className="whitespace-nowrap font-semibold">{formatNumber(planPrice(p, d))} FCFA</span></span>
-                            <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-sm font-bold", main ? "bg-mango text-forest-deep" : "bg-mint text-forest")}><span className="sr-only">Remise de </span><span aria-hidden="true">-</span>{d.discount} %</span>
-                          </li>
-                        ))}
-                      </ul>
-                      {DURATIONS.some((d) => planPrice(p, d) > MAX_PAYMENT) && <p className="mt-3 text-sm text-soft">12 mois : au-dessus de la limite Mobile Money, <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">écrivez-nous</a>.</p>}
-                    </div>
-                  )}
-                  <CtaLink href="/auth/register" tone={main ? "mango" : "line"} className="mt-auto px-4">{p.price ? `Choisir ${p.name}` : "Commencer"}</CtaLink>
-                </li>
-              );
-            })}
-          </ul>
+          <PlanCards />
           <p className="mt-6 text-soft">L&apos;inscription est gratuite. Vous choisissez une offre payante quand vous en avez besoin, depuis votre espace.</p>
         </section>
         <section className="border-y border-line bg-white">
