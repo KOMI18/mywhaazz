@@ -1,4 +1,4 @@
-import { BookIcon, Calendar, LayoutDashboard, MessageSquare, Settings, ShoppingBag, Users, Wallet } from "lucide-react";
+import { BookIcon, Calendar, LayoutDashboard, MessageSquare, Settings, ShieldCheck, ShoppingBag, Users, Wallet } from "lucide-react";
 
 const menuItems = [
   { name: "Vue d'ensemble", href: "/dashboard", icon: LayoutDashboard },
@@ -13,8 +13,10 @@ const menuItems = [
   { name: "Réservations", href: "/dashboard/event", icon: BookIcon, requiredModule: "booking_management" },
   { name: "Planning", href: "/dashboard/booking", icon: Calendar, requiredModule: "booking_management" },
   { name: "Paramètres", href: "/dashboard/parametres", icon: Settings },
+  // Équipe Whaazz seulement : l'API refuse les autres comptes
+  { name: "Administration", href: "/dashboard/admin", icon: ShieldCheck, adminOnly: true },
 ];
 
-/** Entrées du menu accessibles avec les modules de l'utilisateur. */
-export const visibleMenuItems = (modules: string[] = []) =>
-  menuItems.filter((item) => !item.requiredModule || modules.includes(item.requiredModule));
+/** Entrées du menu accessibles avec les modules et les droits de l'utilisateur. */
+export const visibleMenuItems = (modules: string[] = [], admin = false) =>
+  menuItems.filter((item) => (!item.requiredModule || modules.includes(item.requiredModule)) && (!item.adminOnly || admin));

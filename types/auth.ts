@@ -8,6 +8,7 @@ export interface RegisterDTO {
     email: string;
     password: string;
     module: string[]
+    admin?: boolean;
 };
 export interface LoginResponse {
     message: string;

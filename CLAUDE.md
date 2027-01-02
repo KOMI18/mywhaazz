@@ -24,6 +24,7 @@ Variables : `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`.
 - Pages publiques : `app/page.tsx`, `tarifs`, `vendre-sur-whatsapp`, `reservation-whatsapp`, `confidentialite`, `mentions-legales`. Toute nouvelle page publique va dans `app/sitemap.ts`.
 - `app/payer/[token]` : page ouverte par le client du commerçant pour payer sa commande. Sans compte, non indexée, sans donnée personnelle.
 - Espace commerçant : `app/dashboard/*`. Menu dans `components/layouts/menu-items`, accès par activité dans `proxy.ts` (garder les deux cohérents).
+- `app/dashboard/admin` : administration (statistiques, liste et fiche des commerçants), lecture seule. Le menu s'affiche si la connexion renvoie `admin: true` ; c'est l'API qui protège les données.
 - Éléments communs de l'espace : `components/dashboard/ui.tsx`. Site public : `components/site/*`. Couleurs dans `app/globals.css`.
 - `components/agents/write-help.tsx` : aide IA au texte ou à la voix, pour le rôle et les consignes de l'agent et pour la description des produits.
 - Appels à l'API : `lib/api.ts` et `services/*`. Montrer l'erreur avec `apiErrorMessage`.
