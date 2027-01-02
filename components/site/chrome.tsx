@@ -24,11 +24,12 @@ export function CtaLink({ href, tone = "forest", className, children }: { href: 
   );
 }
 
+/** Parties de la page d'accueil, dans l'ordre du défilement. */
 const links = [
-  { href: "/vendre-sur-whatsapp", label: "Vendre" },
-  { href: "/reservation-whatsapp", label: "Réserver" },
-  { href: "/tarifs", label: "Tarifs" },
+  { href: "/#vendre", label: "Vendre" },
+  { href: "/#reserver", label: "Réserver" },
   { href: "/#fonctionnement", label: "Fonctionnement" },
+  { href: "/#tarifs", label: "Tarifs" },
   { href: "/#questions", label: "Questions" },
 ];
 

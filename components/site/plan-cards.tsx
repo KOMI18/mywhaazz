@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { CtaLink } from "@/components/site/chrome";
 import { formatNumber } from "@/lib/dashboard";
-import { agentsLabel, DURATIONS, MAX_PAYMENT, PLANS, planPrice } from "@/lib/plans";
-import { CONTACT_EMAIL } from "@/lib/site";
+import { agentsLabel, DURATIONS, PLANS, planPrice } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
 /** Offres, avec le prix de la période choisie. */
@@ -51,7 +50,6 @@ export function PlanCards() {
                 <li>{p.contacts} clients par mois</li>
                 <li>{agentsLabel(p.agents)}</li>
               </ul>
-              {price > MAX_PAYMENT && <p className="mb-4 text-sm text-soft">Ce montant dépasse la limite Mobile Money : <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">écrivez-nous</a>.</p>}
               <CtaLink href="/auth/register" tone={main ? "mango" : "line"} className="mt-auto px-4">{p.price ? `Choisir ${p.name}` : "Commencer"}</CtaLink>
             </li>
           );

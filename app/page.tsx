@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { CtaLink, Faq, faqLd, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { Demo } from "@/components/site/demo";
+import { PlanCards } from "@/components/site/plan-cards";
+import { UseCases } from "@/components/site/use-cases";
+import { PLANS } from "@/lib/plans";
 import { jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -27,14 +28,40 @@ const steps = [
   { t: "Ajoutez vos produits ou vos créneaux", d: "L'agent s'appuie dessus pour répondre. Commandes et rendez-vous arrivent dans votre espace." },
 ];
 
-const faq = [
-  { q: "Combien ça coûte ?", a: "L'offre Découverte est gratuite, avec un agent et 20 clients par mois. Les offres payantes commencent à 15 000 FCFA par mois, sans engagement." },
-  { q: "Dois-je changer de numéro WhatsApp ?", a: "Non. Vous reliez votre numéro actuel en scannant un QR code, comme avec WhatsApp Web. Vous pouvez aussi utiliser un numéro réservé à votre activité." },
-  { q: "L'agent peut-il inventer un prix ou un produit ?", a: "Il a pour consigne de répondre uniquement à partir de votre catalogue et de vos créneaux. Le stock est contrôlé au moment d'enregistrer la commande : si la quantité manque, elle est refusée." },
-  { q: "Comment mes clients paient-ils ?", a: "Le client choisit. Avec le lien de paiement, il paie par Orange Money ou MTN MoMo, la commande est confirmée automatiquement et l'argent s'ajoute à votre solde Whaazz, que vous retirez sur votre Mobile Money. Avec votre propre numéro, il envoie la capture du dépôt et c'est vous qui vérifiez." },
-  { q: "L'agent comprend-il les vocaux et les photos ?", a: "Oui. Il transcrit les messages vocaux et décrit les photos reçues pour retrouver l'article correspondant dans votre catalogue." },
-  { q: "Répond-il dans les groupes ?", a: "Non. L'agent répond uniquement aux conversations privées. Vos groupes ne sont pas concernés." },
-  { q: "Puis-je avoir plusieurs agents ?", a: "Oui. Chaque agent a son propre numéro WhatsApp, ses consignes et son numéro de paiement." },
+const questions = [
+  { title: "L'agent", items: [
+    { q: "Dois-je changer de numéro WhatsApp ?", a: "Non. Vous reliez votre numéro actuel en scannant un QR code, comme avec WhatsApp Web. Vous pouvez aussi utiliser un numéro réservé à votre activité." },
+    { q: "L'agent peut-il inventer un prix ou un produit ?", a: "Il a pour consigne de répondre uniquement à partir de votre catalogue et de vos créneaux. Le stock est contrôlé au moment d'enregistrer la commande : si la quantité manque, elle est refusée." },
+    { q: "L'agent comprend-il les vocaux et les photos ?", a: "Oui. Il transcrit les messages vocaux et décrit les photos reçues pour retrouver l'article correspondant dans votre catalogue." },
+    { q: "Répond-il dans les groupes ?", a: "Non. L'agent répond uniquement aux conversations privées. Vos groupes ne sont pas concernés." },
+    { q: "Puis-je avoir plusieurs agents ?", a: "Oui. Chaque agent a son propre numéro WhatsApp, ses consignes et son numéro de paiement." },
+  ] },
+  { title: "Ventes et rendez-vous", items: [
+    { q: "Faut-il un site internet pour vendre ?", a: "Non. Vous ajoutez vos produits dans Whaazz avec un prix, une quantité et une photo. Vos clients continuent de vous écrire sur WhatsApp comme d'habitude." },
+    { q: "Comment mes clients paient-ils ?", a: "Le client choisit. Avec le lien de paiement, il paie par Orange Money ou MTN MoMo, la commande est confirmée automatiquement et l'argent s'ajoute à votre solde Whaazz, que vous retirez sur votre Mobile Money. Avec votre propre numéro, il envoie la capture du dépôt et c'est vous qui vérifiez." },
+    { q: "Que se passe-t-il si un article est épuisé ?", a: "La commande est refusée et l'agent prévient le client de la quantité restante." },
+    { q: "Le client doit-il installer une application ?", a: "Non. Il réserve en écrivant sur WhatsApp, avec ses mots ou en vocal." },
+    { q: "Puis-je refuser une réservation ?", a: "Oui. Toute réservation arrive « en attente ». Si vous l'annulez, la place redevient libre aussitôt." },
+    { q: "L'agent gère-t-il plusieurs prestations ?", a: "Oui. Chaque prestation a son tarif, sa durée, ses créneaux et son nombre de places." },
+  ] },
+  { title: "Prix", items: [
+    { q: "Combien ça coûte ?", a: "L'offre Découverte est gratuite, avec un agent et 20 clients par mois. Les offres payantes commencent à 15 000 FCFA par mois, sans engagement." },
+    { q: "Comment sont comptés les clients ?", a: "Une personne qui écrit à vos agents compte une seule fois dans le mois, quel que soit le nombre de messages échangés. Le compteur repart à zéro le premier du mois." },
+    { q: "Que se passe-t-il si j'atteins la limite ?", a: "L'agent continue de répondre aux clients déjà servis ce mois-ci. Il ne répond pas aux nouveaux : leurs messages restent dans votre WhatsApp et vous pouvez leur répondre vous-même, ou passer à l'offre supérieure." },
+    { q: "Comment changer d'offre ?", a: "Dans votre espace, ouvrez Paramètres, choisissez une offre et payez avec MTN Mobile Money ou Orange Money. Elle est activée dès que le paiement est validé sur votre téléphone." },
+    { q: "Et si je change d'offre avant la fin ?", a: "Vous ne perdez rien : la valeur du temps qui reste est convertie en jours sur votre nouvelle offre, en plus de la durée que vous payez." },
+    { q: "Suis-je engagé ?", a: "Non. Une offre se paie d'avance pour 1, 3, 6 ou 12 mois et n'est pas renouvelée automatiquement. Si vous ne la renouvelez pas, votre compte repasse à l'offre Découverte et vous gardez vos données." },
+    { q: "Whaazz prend-il une commission sur mes ventes ?", a: "Non. Si le client paie sur votre numéro Mobile Money, vous recevez tout directement. S'il utilise le lien de paiement, seuls les frais de notre partenaire Genuka Pay sont déduits, environ 3 % + 25 FCFA." },
+  ] },
+];
+
+const included = [
+  "Réponses aux messages, aux photos et aux vocaux",
+  "Catalogue, stock et commandes",
+  "Prestations, créneaux et rendez-vous",
+  "Lien de paiement et numéro Mobile Money donnés aux clients",
+  "Choix des contacts à qui l'agent répond",
+  "Tableau de bord sur téléphone et ordinateur",
 ];
 
 const ld = {
@@ -42,8 +69,9 @@ const ld = {
   "@graph": [
     { "@type": "Organization", "@id": `${SITE_URL}/#organisation`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon.svg` },
     { "@type": "WebSite", name: SITE_NAME, url: SITE_URL, inLanguage: "fr", publisher: { "@id": `${SITE_URL}/#organisation` } },
-    { "@type": "SoftwareApplication", name: SITE_NAME, url: SITE_URL, applicationCategory: "BusinessApplication", operatingSystem: "Web", inLanguage: "fr", description: "Agent IA WhatsApp qui répond aux clients, enregistre les commandes et prend les rendez-vous." },
-    faqLd(faq),
+    { "@type": "SoftwareApplication", name: SITE_NAME, url: SITE_URL, applicationCategory: "BusinessApplication", operatingSystem: "Web", inLanguage: "fr", description: "Agent IA WhatsApp qui répond aux clients, enregistre les commandes et prend les rendez-vous.",
+      offers: PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "XAF", url: `${SITE_URL}/#tarifs` })) },
+    faqLd(questions.flatMap((g) => g.items)),
   ],
 };
 
@@ -71,7 +99,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="border-y border-line bg-white">
+        <section className="border-t border-line bg-white">
           <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
             <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance md:text-5xl">
               Il tient la conversation.<br />Vous tenez le commerce.
@@ -89,27 +117,9 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] md:text-5xl">Fait pour deux métiers</h2>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            <Link href="/vendre-sur-whatsapp" className="group flex flex-col justify-between gap-12 rounded-[28px] bg-mango p-8 text-forest-deep outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 md:p-10">
-              <div className="space-y-3">
-                <h3 className="font-display text-3xl font-bold tracking-tight">Vous vendez des produits</h3>
-                <p className="max-w-[40ch] text-lg">Boutique, prêt-à-porter, cosmétiques, électronique : l&apos;agent cherche dans votre catalogue et enregistre la commande.</p>
-              </div>
-              <span className="inline-flex items-center gap-2 font-semibold group-hover:underline">Vendre sur WhatsApp <ArrowRight className="size-5" aria-hidden="true" /></span>
-            </Link>
-            <Link href="/reservation-whatsapp" className="group flex flex-col justify-between gap-12 rounded-[28px] bg-mint p-8 text-forest-deep outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 md:p-10">
-              <div className="space-y-3">
-                <h3 className="font-display text-3xl font-bold tracking-tight">Vous recevez sur rendez-vous</h3>
-                <p className="max-w-[40ch] text-lg">Salon, studio, cabinet, hébergement : l&apos;agent propose vos créneaux libres et bloque la place.</p>
-              </div>
-              <span className="inline-flex items-center gap-2 font-semibold group-hover:underline">Prendre des réservations <ArrowRight className="size-5" aria-hidden="true" /></span>
-            </Link>
-          </div>
-        </section>
+        <UseCases />
 
-        <section id="fonctionnement" className="scroll-mt-16 border-t border-line">
+        <section id="fonctionnement" className="scroll-mt-16 border-t border-line bg-white">
           <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
             <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] md:text-5xl">En service en trois étapes</h2>
             <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
@@ -124,10 +134,27 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section id="tarifs" className="scroll-mt-16 border-t border-line">
+          <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+            <h2 className="max-w-[18ch] font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance md:text-5xl">Un prix selon vos clients, pas vos messages</h2>
+            <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-soft">Commencez gratuitement. Toutes les offres ont les mêmes fonctions : seuls changent le nombre d&apos;agents et le nombre de clients servis chaque mois.</p>
+            <PlanCards />
+            <h3 className="mt-14 font-display text-xl font-bold">Compris dans chaque offre</h3>
+            <ul className="mt-4 grid gap-x-8 border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-3">{included.map((x) => <li key={x} className="border-b border-line py-4">{x}</li>)}</ul>
+          </div>
+        </section>
+
         <section id="questions" className="scroll-mt-16 border-t border-line bg-white">
           <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-[1fr_1.7fr] md:py-28">
             <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] md:text-5xl">Vos questions</h2>
-            <Faq items={faq} />
+            <div className="space-y-12">
+              {questions.map((g) => (
+                <div key={g.title}>
+                  <h3 className="mb-4 font-display text-xl font-bold">{g.title}</h3>
+                  <Faq items={g.items} />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       </main>

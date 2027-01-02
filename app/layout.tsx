@@ -23,7 +23,7 @@ export const viewport: Viewport = { themeColor: "#0b3b2d" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className={`${figtree.className} ${schibsted.variable} antialiased`}>{children}</body>
     </html>
   );

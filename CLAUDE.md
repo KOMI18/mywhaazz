@@ -21,7 +21,7 @@ NEXT_PUBLIC_API_URL=http://localhost:3001/api npx next build
 Variables : `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`.
 
 ## Repères
-- Pages publiques : `app/page.tsx`, `tarifs`, `vendre-sur-whatsapp`, `reservation-whatsapp`, `confidentialite`, `mentions-legales`. Toute nouvelle page publique va dans `app/sitemap.ts`.
+- Pages publiques : `app/page.tsx` (tout le site public sur une seule page, par choix du propriétaire : vendre, réserver, fonctionnement, tarifs, questions ; les anciennes adresses y redirigent dans `next.config.ts`), `confidentialite`, `mentions-legales`. Toute nouvelle page publique va dans `app/sitemap.ts`.
 - `app/payer/[token]` : page ouverte par le client du commerçant pour payer sa commande. Sans compte, non indexée, sans donnée personnelle.
 - Espace commerçant : `app/dashboard/*`. Menu dans `components/layouts/menu-items`, accès par activité dans `proxy.ts` (garder les deux cohérents).
 - `app/dashboard/admin` : administration (statistiques, commerçants, leurs clients, suspension, offre, note). Le menu s'affiche si la connexion renvoie `admin: true` ; c'est l'API qui protège les données.
