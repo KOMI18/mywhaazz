@@ -41,7 +41,7 @@ export function PayForm({ plan, onStarted, onCancel }: { plan: Plan; onStarted: 
           detail: o.discount ? `Vous économisez ${formatMoney(plan.price * o.months - o.price)} (${o.discount} %).` : "Sans remise.",
         }))}
       />
-      {payable.length < offers.length && <p className="mt-3 text-sm text-zinc-400">Pour 12 mois ({formatMoney(offers[offers.length - 1].price)}), le montant dépasse la limite Mobile Money : écrivez à <a href="mailto:contact@invity.site" className="underline underline-offset-4">contact@invity.site</a>.</p>}
+      {payable.length < offers.length && <p className="mt-3 text-sm text-zinc-400">Pour 12 mois ({formatMoney(offers[offers.length - 1].price)}), écrivez à <a href="mailto:contact@invity.site" className="underline underline-offset-4">contact@invity.site</a>.</p>}
       <div className="mt-4" />
       <Labeled label="Numéro qui paie" hint="MTN Mobile Money ou Orange Money, au Cameroun.">
         <input required autoFocus type="tel" inputMode="tel" autoComplete="tel" placeholder="6XX XX XX XX" value={phone} aria-invalid={Boolean(error)} onChange={(e) => setPhone(e.target.value)} className={cn(field, "h-12")} />
